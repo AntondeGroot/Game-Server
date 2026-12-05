@@ -48,6 +48,14 @@ jobs:
           java-version: "25.0.5+100000002.0.LTS"
           distribution: "temurin"
 
+      # The generator jar comes from Maven Central, which rate-limits shared runner IPs (429).
+      # Kept outside node_modules (storageDir in openapitools.json) so npm ci doesn't delete it.
+      - name: Cache the openapi-generator jar
+        uses: actions/cache@v6
+        with:
+          path: ~/.openapi-generator-cli
+          key: openapi-generator-${{ hashFiles('client/openapitools.json') }}
+
       - run: npm ci
       - name: Generate the API client
         run: npm run generate
@@ -80,6 +88,14 @@ jobs:
           java-version: "25.0.5+100000002.0.LTS"
           distribution: "temurin"
           cache: maven
+
+      # The generator jar comes from Maven Central, which rate-limits shared runner IPs (429).
+      # Kept outside node_modules (storageDir in openapitools.json) so npm ci doesn't delete it.
+      - name: Cache the openapi-generator jar
+        uses: actions/cache@v6
+        with:
+          path: ~/.openapi-generator-cli
+          key: openapi-generator-${{ hashFiles('client/openapitools.json') }}
 
       # Builds all modules (including GWT client compilation) and runs every test
       # except the browser-based E2E suite. Using `install` so GameRoom-client.war
