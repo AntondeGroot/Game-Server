@@ -11,7 +11,10 @@ RUN_ID="$1"
 REBOOT_IF_NEEDED="$2"
 STATUS_FILE=/var/lib/update-server/status
 CLOUDFLARED=/usr/local/bin/cloudflared
-SERVICES="nginx gameroom tomcat10 cloudflared"
+# The tomcat<N> that setup-tomcat.sh enabled; its version is not fixed here.
+TOMCAT=$(systemctl list-unit-files 'tomcat*.service' --state=enabled --no-legend \
+  | awk '{print $1}' | sed 's/\.service$//' | grep -E '^tomcat[0-9]+$' | sort -V | tail -1)
+SERVICES="nginx gameroom ${TOMCAT:-tomcat} cloudflared"
 failures=0
 
 step() { echo; echo "=== $* ==="; }
