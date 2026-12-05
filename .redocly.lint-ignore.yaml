@@ -11,12 +11,12 @@
 # See https://redocly.com/docs/cli/ for the format.
 gameroom_openapi.yaml:
   operation-4xx-response:
-    - '#/paths/~1rooms/get/responses'
-    - '#/paths/~1rooms~1{roomId}~1game-finished/post/responses'
-    - '#/paths/~1games/get/responses'
-    - '#/paths/~1lobby~1stream/get/responses'
-    - '#/paths/~1chat~1{roomId}/get/responses'
-    - '#/paths/~1chat~1{roomId}~1stream/get/responses'
-    - '#/paths/~1random-room-name/get/responses'
-    - '#/paths/~1room-names/get/responses'
-    - '#/paths/~1sprite-sheets/get/responses'
+    - "#/paths/~1rooms/get/responses"
+    - "#/paths/~1rooms~1{roomId}~1game-finished/post/responses"
+    - "#/paths/~1games/get/responses"
+    - "#/paths/~1lobby~1stream/get/responses"
+    - "#/paths/~1chat~1{roomId}/get/responses"
+    - "#/paths/~1chat~1{roomId}~1stream/get/responses"
+    - "#/paths/~1random-room-name/get/responses"
+    - "#/paths/~1room-names/get/responses"
+    - "#/paths/~1sprite-sheets/get/responses"

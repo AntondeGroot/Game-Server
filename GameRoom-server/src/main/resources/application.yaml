@@ -7,8 +7,6 @@ server:
   forward-headers-strategy: framework
   port: 4100
 
-
-
 spring:
   application:
     name: GameRoom
@@ -58,5 +56,5 @@ logging:
     ADG: debug
 
   pattern:
-    file: '%d{yyyy-MMM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{15} - %msg%n'
-    console: '%d{yyyy-MMM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{15} - %msg%n'
+    file: "%d{yyyy-MMM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{15} - %msg%n"
+    console: "%d{yyyy-MMM-dd HH:mm:ss.SSS} %-5level [%thread] %logger{15} - %msg%n"

@@ -32,9 +32,21 @@
         position: absolute;
         inset: 0;
         background:
-          radial-gradient(50% 45% at 12% 8%, rgba(139, 92, 246, 0.3), transparent 70%),
-          radial-gradient(40% 45% at 82% 30%, rgba(251, 146, 60, 0.16), transparent 70%),
-          radial-gradient(70% 55% at 50% 100%, rgba(139, 92, 246, 0.26), transparent 70%);
+          radial-gradient(
+            50% 45% at 12% 8%,
+            rgba(139, 92, 246, 0.3),
+            transparent 70%
+          ),
+          radial-gradient(
+            40% 45% at 82% 30%,
+            rgba(251, 146, 60, 0.16),
+            transparent 70%
+          ),
+          radial-gradient(
+            70% 55% at 50% 100%,
+            rgba(139, 92, 246, 0.26),
+            transparent 70%
+          );
       }
       .grid {
         position: absolute;
@@ -43,8 +55,16 @@
         top: 46%;
         bottom: -60%;
         background-image:
-          repeating-linear-gradient(to right, rgba(139, 92, 246, 0.42) 0 1px, transparent 1px 64px),
-          repeating-linear-gradient(to bottom, rgba(251, 146, 60, 0.34) 0 1px, transparent 1px 64px);
+          repeating-linear-gradient(
+            to right,
+            rgba(139, 92, 246, 0.42) 0 1px,
+            transparent 1px 64px
+          ),
+          repeating-linear-gradient(
+            to bottom,
+            rgba(251, 146, 60, 0.34) 0 1px,
+            transparent 1px 64px
+          );
         background-position: 32px 20px;
         transform: perspective(340px) rotateX(70deg);
         transform-origin: 50% 0;
@@ -124,7 +144,11 @@
         width: 590px;
         height: 420px;
         border-radius: 22px;
-        background: linear-gradient(160deg, rgba(36, 20, 80, 0.94) 0%, rgba(15, 8, 32, 0.94) 100%);
+        background: linear-gradient(
+          160deg,
+          rgba(36, 20, 80, 0.94) 0%,
+          rgba(15, 8, 32, 0.94) 100%
+        );
         border: 1px solid rgba(139, 92, 246, 0.5);
         box-shadow:
           0 22px 50px rgba(0, 0, 0, 0.65),
@@ -172,7 +196,7 @@
         height: 84px;
         margin: 0 auto 5px;
         border-radius: 50%;
-        background-image: url('../GameRoom-server/src/main/resources/public/profilepics.png');
+        background-image: url("../GameRoom-server/src/main/resources/public/profilepics.png");
         background-size: 400% 400%;
         border: 3px solid #a78bfa;
         box-shadow:
@@ -188,9 +212,33 @@
           0 6px 14px rgba(0, 0, 0, 0.6);
       }
       /* A tile of the 4×4 profile-picture sprite, by row and column. */
-      .r0 { --y: 0%; } .r1 { --y: 33.333%; } .r2 { --y: 66.667%; } .r3 { --y: 100%; }
-      .c0 { --x: 0%; } .c1 { --x: 33.333%; } .c2 { --x: 66.667%; } .c3 { --x: 100%; }
-      .avatar { background-position: var(--x) var(--y); }
+      .r0 {
+        --y: 0%;
+      }
+      .r1 {
+        --y: 33.333%;
+      }
+      .r2 {
+        --y: 66.667%;
+      }
+      .r3 {
+        --y: 100%;
+      }
+      .c0 {
+        --x: 0%;
+      }
+      .c1 {
+        --x: 33.333%;
+      }
+      .c2 {
+        --x: 66.667%;
+      }
+      .c3 {
+        --x: 100%;
+      }
+      .avatar {
+        background-position: var(--x) var(--y);
+      }
 
       .bubble {
         position: absolute;
@@ -281,7 +329,8 @@
       <p class="aka">Lobby · Rooms · Chat</p>
       <p class="pitch">Your own game nights,<br />hosted on a Raspberry Pi.</p>
       <div class="facts">
-        <span>Qwixx &amp; Tock</span><span>Up to 8 players</span><span>Self-hosted</span>
+        <span>Qwixx &amp; Tock</span><span>Up to 8 players</span
+        ><span>Self-hosted</span>
       </div>
     </div>
 
@@ -328,13 +377,28 @@
       </div>
     </div>
 
-    <div class="bubble" style="left: 1060px; top: 92px"><b>Anna</b>Ready for a round?</div>
-    <div class="bubble me" style="left: 1082px; top: 164px">Starting now 🙂</div>
+    <div class="bubble" style="left: 1060px; top: 92px">
+      <b>Anna</b>Ready for a round?
+    </div>
+    <div class="bubble me" style="left: 1082px; top: 164px">
+      Starting now 🙂
+    </div>
 
     <div class="lobby">
-      <div class="row head"><span>Room</span><span>Game</span><span>Players</span><span>Status</span><span></span></div>
-      <div class="row"><span>Friday Night Dice</span><span class="game">Qwixx</span><span>4 / 5</span><span class="waiting">Waiting…</span><span class="join">Join</span></div>
-      <div class="row alt"><span>Family Game Night</span><span class="game">Keezen</span><span>6 / 8</span><span class="waiting">Waiting…</span><span class="join">Join</span></div>
+      <div class="row head">
+        <span>Room</span><span>Game</span><span>Players</span><span>Status</span
+        ><span></span>
+      </div>
+      <div class="row">
+        <span>Friday Night Dice</span><span class="game">Qwixx</span
+        ><span>4 / 5</span><span class="waiting">Waiting…</span
+        ><span class="join">Join</span>
+      </div>
+      <div class="row alt">
+        <span>Family Game Night</span><span class="game">Keezen</span
+        ><span>6 / 8</span><span class="waiting">Waiting…</span
+        ><span class="join">Join</span>
+      </div>
     </div>
   </body>
 </html>

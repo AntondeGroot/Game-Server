@@ -3,16 +3,19 @@
 This project was written in GWT in order to get a better understanding of it, since this is used by my employer.
 
 **Lobby.** Create a room or join one that is waiting for players.
+
 <p align="center">
    <img width="700" alt="The game lobby with a create-room form and a list of open rooms" src="docs/images/lobby.jpg" />
 </p>
 
 **Character selection.** Pick a name and a profile picture. Pictures already taken in the room are crossed out.
+
 <p align="center">
    <img width="700" alt="Character selection with a grid of animal profile pictures" src="docs/images/character.jpg" />
 </p>
 
 **Game room.** The players in the room, the game and its options, and a chat. The host starts the game.
+
 <p align="center">
    <img width="700" alt="A game room with six players, the Keezen game selected, and a chat" src="docs/images/room.jpg" />
 </p>
@@ -40,7 +43,9 @@ This project was written in GWT in order to get a better understanding of it, si
 3. Open http://localhost:4100/
 
 ---
+
 # Deploying to Raspberry Pi
+
 <details>
 <summary>Deploying to Raspberry Pi</summary>
 
@@ -65,8 +70,9 @@ Run the setup script:
 ```
 
 This will:
+
 - Install and configure nginx
-- Install the shared Tomcat 10.1 on `127.0.0.1:8090` (`setup-tomcat.sh`, also runnable on its own). Games that ship as a WAR, such as Qwixx, deploy `<name>.war` into `/var/lib/tomcat10/webapps` and are served at `/<name>`
+- Install the shared Tomcat on `127.0.0.1:8090` (`setup-tomcat.sh`, also runnable on its own; version 11 by default, `TOMCAT_VERSION=<N>` picks another). Games that ship as a WAR, such as Qwixx, deploy `<name>.war` into `/var/lib/tomcat<N>/webapps` and are served at `/<name>`
 - Install cloudflared and start it as a service
 - Write `/opt/gameroom/games.yaml` with the correct `baseUrl`
 
@@ -77,14 +83,17 @@ The script reads `deploy.local.conf` from the project root to decide which tunne
 **With `deploy.local.conf`** — a named Cloudflare tunnel is used with a stable custom domain. Set it up first:
 
 1. On the Pi, authenticate and create a named tunnel:
+
    ```bash
    cloudflared tunnel login
    cloudflared tunnel create gameroom
    cloudflared tunnel route dns gameroom gameroom.yourdomain.com
    ```
+
    `cloudflared tunnel login` prints a URL — open it on your PC to authenticate. The Pi terminal will then show the tunnel UUID.
 
 2. Create `deploy.local.conf` in the project root (it is gitignored):
+
    ```
    DOMAINS="gameroom.yourdomain.com"
    TUNNEL_ID=your-tunnel-uuid
@@ -103,6 +112,7 @@ If `SSH_DOMAIN` is set in `deploy.local.conf`, `setup-pi.sh` adds an SSH ingress
 1. Add a CNAME DNS record in Cloudflare: `ssh.yourdomain.com` → `<your-tunnel-id>.cfargotunnel.com`
 
 2. Install cloudflared on your Mac (if not already):
+
    ```bash
    brew install cloudflared
    ```
@@ -118,16 +128,19 @@ If `SSH_DOMAIN` is set in `deploy.local.conf`, `setup-pi.sh` adds an SSH ingress
 
 After this, `deploy.sh` will automatically fall back to `my-pi-ext` when `my-pi` is unreachable.
 
-**Keezen and Qwixx** run as `keezen.war` and `qwixx.war` in the shared Tomcat (`setup-tomcat.sh`), which serves each at the context path matching its WAR name. Each game's own `deploy.sh` drops its WAR into `/var/lib/tomcat10/webapps`.
+**Keezen and Qwixx** run as `keezen.war` and `qwixx.war` in the shared Tomcat (`setup-tomcat.sh`), which serves each at the context path matching its WAR name. Each game's own `deploy.sh` drops its WAR into `/var/lib/tomcat<N>/webapps` of the running Tomcat.
+
 </details>
 
 ---
+
 # Creating a new game that integrates with the Game Room
+
 <details>
 <summary>Creating a new game that integrates with the Game Room</summary>
 
 ---
-   
+
 This section documents the contract a game server must fulfil to work with the GameRoom lobby. The GameRoom calls your game server over HTTP; your game does not call the GameRoom directly (except to fetch profile pictures).
 
 ## Port & registration
@@ -139,7 +152,7 @@ games:
   available:
     - id: mygame
       name: My Game
-      baseUrl: http://localhost:4400        # used for server-to-server API calls
+      baseUrl: http://localhost:4400 # used for server-to-server API calls
       healthUrl: http://localhost:80/mygame/ # used to check if the game is reachable
       minPlayers: 2
       maxPlayers: 4
@@ -158,6 +171,7 @@ The GameRoom calls the following endpoints on your game server. All request and 
 Called when the room host starts the game.
 
 **Request body:**
+
 ```json
 {
   "roomName": "Living Room",
@@ -171,6 +185,7 @@ Called when the room host starts the game.
 `maxPlayers` is the number of players who actually joined the room (not the configured room maximum). `gameOptions` contains whatever key/value pairs the room host configured in the lobby. Values are typed: `"true"`/`"false"` become booleans, numeric strings become integers, everything else stays a string. It is omitted when no options were set.
 
 **Response body (200):**
+
 ```json
 {
   "sessionId": "some-unique-id"
@@ -186,6 +201,7 @@ Return a stable ID that identifies this game session for all subsequent calls.
 Called once per player, in sequence, after the session is created.
 
 **Request body:**
+
 ```json
 {
   "id": "player-uuid",
@@ -279,11 +295,11 @@ Called by the GameRoom when the room host opens the game-options screen. If this
 
 The widget rendered in the lobby is determined by the fields present:
 
-| Fields | Widget |
-|--------|--------|
-| `type: "BOOLEAN"` | Checkbox |
-| `choices` array present | Dropdown |
-| neither | Text input |
+| Fields                  | Widget     |
+| ----------------------- | ---------- |
+| `type: "BOOLEAN"`       | Checkbox   |
+| `choices` array present | Dropdown   |
+| neither                 | Text input |
 
 `labelKey` and `descriptionKey` are translation keys resolved from the game's own `GET /i18n/{lang}.json` file. The selected values are sent back as the `gameOptions` map in `POST /games`.
 
@@ -309,12 +325,13 @@ The GameRoom lobby provides a built-in chat for players waiting in the room. **G
 
 If you want to embed a similar chat inside your game, the GameRoom chat REST API works as follows:
 
-| Method | Path | Purpose |
-|--------|------|---------|
-| `POST` | `/chat/{roomId}` | Send a message |
+| Method | Path             | Purpose            |
+| ------ | ---------------- | ------------------ |
+| `POST` | `/chat/{roomId}` | Send a message     |
 | `GET`  | `/chat/{roomId}` | Fetch all messages |
 
 **Send message body:**
+
 ```json
 { "sender": "Alice", "message": "<encrypted text>" }
 ```
@@ -325,23 +342,22 @@ Messages are encrypted with the room ID as the cipher key (see `ChatCipher`). Th
 
 ## Summary checklist
 
-| Requirement | Detail |
-|-------------|--------|
-| `POST /games` | Returns `{ "sessionId": "..." }` |
-| `POST /games/{id}/players` | Accepts `id`, `name`, `profilePic` |
-| `POST /games/{id}` | Starts game, no body needed |
-| `GET /games/{id}` | Returns `2xx` while session is alive |
-| `GET /gamestates/{id}` | Returns JSON with a `version` field |
-| `DELETE /games/{id}` | Cleans up session resources |
-| `GET /game-options` | Optional — returns array of option objects for the lobby |
-| Redirect params | Read `?sessionid=`, `?playerid=`, `?locale=` on load |
-| Profile pictures | Fetch from `GET <gameroom>/profile-pic/{index}` |
-| Port registration | Add `baseUrl` to `games.yaml` |
+| Requirement                | Detail                                                   |
+| -------------------------- | -------------------------------------------------------- |
+| `POST /games`              | Returns `{ "sessionId": "..." }`                         |
+| `POST /games/{id}/players` | Accepts `id`, `name`, `profilePic`                       |
+| `POST /games/{id}`         | Starts game, no body needed                              |
+| `GET /games/{id}`          | Returns `2xx` while session is alive                     |
+| `GET /gamestates/{id}`     | Returns JSON with a `version` field                      |
+| `DELETE /games/{id}`       | Cleans up session resources                              |
+| `GET /game-options`        | Optional — returns array of option objects for the lobby |
+| Redirect params            | Read `?sessionid=`, `?playerid=`, `?locale=` on load     |
+| Profile pictures           | Fetch from `GET <gameroom>/profile-pic/{index}`          |
+| Port registration          | Add `baseUrl` to `games.yaml`                            |
 
 </details>
 
 ---
-
 
 # Preparing your Raspberry Pi from scratch
 
@@ -420,12 +436,12 @@ never reach the Pi.
 
 When it's done, this is what runs on the Pi:
 
-| Service | Listens on | Serves |
-|---|---|---|
-| `cloudflared` | outgoing only | forwards the public domains to nginx |
-| `nginx` | port 80 | sends `/keezen/` and `/qwixx/` to Tomcat and everything else to the game room |
-| `gameroom` | port 4100 | the lobby and rooms |
-| `tomcat10` | `127.0.0.1:8090` | Keezen and Qwixx |
+| Service                     | Listens on       | Serves                                                                        |
+| --------------------------- | ---------------- | ----------------------------------------------------------------------------- |
+| `cloudflared`               | outgoing only    | forwards the public domains to nginx                                          |
+| `nginx`                     | port 80          | sends `/keezen/` and `/qwixx/` to Tomcat and everything else to the game room |
+| `gameroom`                  | port 4100        | the lobby and rooms                                                           |
+| `tomcat<N>` (11 by default) | `127.0.0.1:8090` | Keezen and Qwixx                                                              |
 
 After a reboot, Keezen and Qwixx take about a minute to answer while Tomcat deploys them.
 
@@ -458,7 +474,7 @@ are running.
 - `./diagnose.sh` shows the service status, recent errors, the installed config, the Java
   version, listening ports, disk space and memory.
 - Logs: `ssh my-pi journalctl -u gameroom -f` for the game room, and
-  `journalctl -u tomcat10 -f` for the games.
+  `journalctl -u tomcat11 -f` (or your `tomcat<N>`) for the games.
 - `./get-tunnel-url.sh` prints the current address when you use a temporary tunnel.
 
 </details>
