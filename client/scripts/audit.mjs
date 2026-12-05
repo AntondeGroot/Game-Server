@@ -4,7 +4,7 @@
 import { spawnSync } from 'node:child_process';
 
 const FAILING_SEVERITIES = new Set(['high', 'critical']);
-const IGNORED = new Map([[]]);
+const IGNORED = new Map();
 
 // npm audit exits non-zero whenever it finds something, so read the report, not the exit code.
 const { stdout } = spawnSync('npm', ['audit', '--json'], { encoding: 'utf8' });
