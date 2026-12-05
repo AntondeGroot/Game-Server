@@ -685,8 +685,8 @@ public class RoomView extends Composite {
     }
 
     /** Shows the chat; messages that arrive while a phone's chat sheet is closed count as unread. */
-    public void refreshMessages(List<Message> messages, String ownName) {
-        chatPanel.showMessages(messages, ownName);
+    public void refreshMessages(List<Message> messages, String ownPlayerId) {
+        chatPanel.showMessages(messages, ownPlayerId);
         messageCount = messages.size();
         if (seenMessageCount < 0 || chatOpen || isChatAlwaysShown()) {
             markMessagesSeen();

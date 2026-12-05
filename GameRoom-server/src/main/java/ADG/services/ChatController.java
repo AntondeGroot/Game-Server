@@ -3,6 +3,7 @@ package ADG.services;
 import ADG.generated.api.ChatApi;
 import ADG.generated.model.ChatMessageDto;
 import ADG.generated.model.SendMessageRequestDto;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
@@ -31,10 +32,18 @@ public class ChatController implements ChatApi {
     @Autowired
     private ChatSseRegistry chatSseRegistry;
 
+    /** A proxy to the current request, for the sender's player id cookie. */
+    @Autowired
+    private HttpServletRequest request;
+
     @Override
     public ResponseEntity<Void> sendMessage(String roomId, SendMessageRequestDto body) {
         Map<String, String> entry = new LinkedHashMap<>();
         entry.put("sender", body.getSender());
+        // From the cookie, not the body: names are not unique, and a client must not be able to
+        // send as someone else.
+        String senderId = ClientCookies.playerId(request);
+        if (senderId != null) entry.put("senderId", senderId);
         entry.put("message", body.getMessage());
         String timestampUTC = LocalTime.now(ZoneOffset.UTC).format(DateTimeFormatter.ofPattern("HH:mm"));
         entry.put("timestampUTC", timestampUTC);
@@ -48,7 +57,8 @@ public class ChatController implements ChatApi {
     @Override
     public ResponseEntity<List<ChatMessageDto>> getMessages(String roomId) {
         return ResponseEntity.ok(messages.getOrDefault(roomId, new CopyOnWriteArrayList<>()).stream()
-                .map(m -> new ChatMessageDto(m.get("sender"), m.get("message"), m.get("timestampUTC")))
+                .map(m -> new ChatMessageDto(m.get("sender"), m.get("message"), m.get("timestampUTC"))
+                        .senderId(m.get("senderId")))
                 .toList());
     }
 

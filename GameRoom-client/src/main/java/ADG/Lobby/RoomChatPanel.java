@@ -41,15 +41,16 @@ public class RoomChatPanel extends Composite {
     public TextBox getMessageInputField() { return messageInputField; }
 
     /**
-     * Replaces the shown messages. Messages sent under {@code ownName} sit on the right.
+     * Replaces the shown messages. Messages sent by {@code ownPlayerId} sit on the right; by id,
+     * because two players can share a name.
      * Stays scrolled to the newest message unless the reader scrolled up to read back.
      */
-    public void showMessages(List<Message> messages, String ownName) {
+    public void showMessages(List<Message> messages, String ownPlayerId) {
         Element list = messageList.getElement();
         boolean atBottom = isScrolledToBottom(list);
         messageList.clear();
         for (Message message : messages) {
-            messageList.add(bubble(message, message.getNameSender().equals(ownName)));
+            messageList.add(bubble(message, ownPlayerId != null && ownPlayerId.equals(message.getSenderId())));
         }
         if (atBottom) scrollToBottom(list);
     }

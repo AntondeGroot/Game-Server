@@ -885,6 +885,13 @@ components:
       properties:
         sender:
           type: string
+          description: The sender's display name; names are not unique
+        senderId:
+          type: string
+          description: |
+            The sender's player id, taken from their `playerid` cookie when the server received
+            the message. Clients tell their own messages apart by this, not by name. Absent when
+            the request had no such cookie.
         message:
           type: string
         timestampUTC:
