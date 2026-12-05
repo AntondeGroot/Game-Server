@@ -104,7 +104,8 @@ failures=$(echo "$status" | awk '{print $2}')
 
 if [[ "$status" == *rebooted ]]; then
   wait_until_reachable
-  remote "for s in nginx gameroom tomcat10 cloudflared; do printf '%-12s %s\n' \$s \$(systemctl is-active \$s); done"
+  remote "tomcat=\$(systemctl list-unit-files 'tomcat*.service' --state=enabled --no-legend | awk '{print \$1}' | sed 's/\.service\$//' | grep -E '^tomcat[0-9]+\$' | sort -V | tail -1)
+for s in nginx gameroom \$tomcat cloudflared; do printf '%-12s %s\n' \$s \$(systemctl is-active \$s); done"
 fi
 
 echo
