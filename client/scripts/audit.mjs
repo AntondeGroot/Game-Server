@@ -4,14 +4,7 @@
 import { spawnSync } from 'node:child_process';
 
 const FAILING_SEVERITIES = new Set(['high', 'critical']);
-const IGNORED = new Map([
-  [
-    // TODO: remove once picomatch ships a fix. ReDoS through repeated extglobs; every version is
-    // affected. It only matches globs from our own config and tooling, never user input.
-    'GHSA-fc5q-39xc-vjpf',
-    'picomatch ReDoS',
-  ],
-]);
+const IGNORED = new Map([[]]);
 
 // npm audit exits non-zero whenever it finds something, so read the report, not the exit code.
 const { stdout } = spawnSync('npm', ['audit', '--json'], { encoding: 'utf8' });
