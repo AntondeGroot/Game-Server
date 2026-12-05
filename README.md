@@ -66,7 +66,7 @@ Run the setup script:
 
 This will:
 - Install and configure nginx
-- Install the shared Tomcat 10.1 on `127.0.0.1:8090` (`setup-tomcat.sh`, also runnable on its own). Games that ship as a WAR, such as Qwixx, deploy `<name>.war` into `/var/lib/tomcat10/webapps` and are served at `/<name>`
+- Install the shared Tomcat on `127.0.0.1:8090` (`setup-tomcat.sh`, also runnable on its own; version 11 by default, `TOMCAT_VERSION=<N>` picks another). Games that ship as a WAR, such as Qwixx, deploy `<name>.war` into `/var/lib/tomcat<N>/webapps` and are served at `/<name>`
 - Install cloudflared and start it as a service
 - Write `/opt/gameroom/games.yaml` with the correct `baseUrl`
 
@@ -118,7 +118,7 @@ If `SSH_DOMAIN` is set in `deploy.local.conf`, `setup-pi.sh` adds an SSH ingress
 
 After this, `deploy.sh` will automatically fall back to `my-pi-ext` when `my-pi` is unreachable.
 
-**Keezen and Qwixx** run as `keezen.war` and `qwixx.war` in the shared Tomcat (`setup-tomcat.sh`), which serves each at the context path matching its WAR name. Each game's own `deploy.sh` drops its WAR into `/var/lib/tomcat10/webapps`.
+**Keezen and Qwixx** run as `keezen.war` and `qwixx.war` in the shared Tomcat (`setup-tomcat.sh`), which serves each at the context path matching its WAR name. Each game's own `deploy.sh` drops its WAR into `/var/lib/tomcat<N>/webapps` of the running Tomcat.
 </details>
 
 ---
@@ -425,7 +425,7 @@ When it's done, this is what runs on the Pi:
 | `cloudflared` | outgoing only | forwards the public domains to nginx |
 | `nginx` | port 80 | sends `/keezen/` and `/qwixx/` to Tomcat and everything else to the game room |
 | `gameroom` | port 4100 | the lobby and rooms |
-| `tomcat10` | `127.0.0.1:8090` | Keezen and Qwixx |
+| `tomcat<N>` (11 by default) | `127.0.0.1:8090` | Keezen and Qwixx |
 
 After a reboot, Keezen and Qwixx take about a minute to answer while Tomcat deploys them.
 
@@ -458,7 +458,7 @@ are running.
 - `./diagnose.sh` shows the service status, recent errors, the installed config, the Java
   version, listening ports, disk space and memory.
 - Logs: `ssh my-pi journalctl -u gameroom -f` for the game room, and
-  `journalctl -u tomcat10 -f` for the games.
+  `journalctl -u tomcat11 -f` (or your `tomcat<N>`) for the games.
 - `./get-tunnel-url.sh` prints the current address when you use a temporary tunnel.
 
 </details>
