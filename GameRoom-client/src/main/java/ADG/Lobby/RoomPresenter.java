@@ -667,11 +667,14 @@ public class RoomPresenter implements Presenter {
                 if (m == null) continue;
                 String timestampUTC = m.get("timestampUTC").isString().stringValue();
                 String sender       = m.get("sender").isString().stringValue();
+                JSONValue senderIdVal = m.get("senderId");
+                String senderId     = senderIdVal == null || senderIdVal.isString() == null
+                        ? null : senderIdVal.isString().stringValue();
                 String encrypted    = m.get("message").isString().stringValue();
-                decrypted.add(new Message(TimeUtils.convertUTCToLocal(timestampUTC), sender,
+                decrypted.add(new Message(TimeUtils.convertUTCToLocal(timestampUTC), senderId, sender,
                         ChatCipher.decrypt(encrypted, room.getId())));
             }
-            roomView.refreshMessages(decrypted, userNames.get(Cookie.getPlayerId()));
+            roomView.refreshMessages(decrypted, Cookie.getPlayerId());
         } catch (Exception e) {
             GWT.log("Chat SSE parse error: " + e.getMessage());
         }

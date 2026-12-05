@@ -1,6 +1,7 @@
 package ADG.services;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.servlet.http.Cookie;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -104,6 +105,22 @@ class ChatControllerTest {
         mockMvc.perform(get("/chat/room-e2"))
                 .andExpect(jsonPath("$", hasSize(1)))
                 .andExpect(jsonPath("$[0].message", is("Room B message")));
+    }
+
+    @Test
+    void playersWithTheSameNameAreToldApartByTheirPlayerIdCookie() throws Exception {
+        String roomId = "room-g";
+        for (String playerId : new String[]{"player-1", "player-2"}) {
+            String body = objectMapper.writeValueAsString(Map.of("sender", "Sam", "message", "hi"));
+            mockMvc.perform(post("/chat/" + roomId)
+                    .cookie(new Cookie("playerid", playerId))
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .content(body));
+        }
+
+        mockMvc.perform(get("/chat/" + roomId))
+                .andExpect(jsonPath("$[0].senderId", is("player-1")))
+                .andExpect(jsonPath("$[1].senderId", is("player-2")));
     }
 
     @Test
