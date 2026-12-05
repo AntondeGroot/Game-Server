@@ -5,7 +5,9 @@ games:
       # A WAR in the shared Tomcat (setup-tomcat.sh), like Qwixx below.
       baseUrl: http://localhost:8090/keezen
       healthUrl: http://localhost:80/keezen/
-      unit: tomcat10.service
+      # The tomcat<N> unit setup-tomcat.sh installed; it keeps the default here and in
+      # /opt/gameroom/games.yaml in step with TOMCAT_VERSION.
+      unit: ${admin.logs.tomcat-unit:tomcat11.service}
       minPlayers: 2
       maxPlayers: 8
     - id: qwixx
@@ -14,7 +16,7 @@ games:
       # host "localhost": GameOptionsPresenter treats any other host as a public URL for the iframe.
       baseUrl: http://localhost:8090/qwixx
       healthUrl: http://localhost:80/qwixx/
-      unit: tomcat10.service
+      unit: ${admin.logs.tomcat-unit:tomcat11.service}
       minPlayers: 1
       maxPlayers: 5
       embeddedSettings: true
