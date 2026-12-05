@@ -25,16 +25,16 @@ Decisions:
 
 ## Steps
 
-| # | Step | Where players see it |
-|---|------|----------------------|
-| 0 | **API spec first.** Write `gameroom_openapi.yaml` describing the existing REST and SSE endpoints and REST versions of the 17 RPC calls. Lint it with Redocly in CI before code generation. Spring implements interfaces generated from the spec, and contract tests check real responses. GWT keeps using RPC. | nothing changes |
-| 1 | **Angular skeleton** in a new `client/` module (named like Qwixx's; it sits next to the GWT `GameRoom-client/` until step 7 deletes that), built by Maven and served at `/next/`, with all gates below. CI gets a single required `ci` job that needs every other job, plus the checklist's `ruleset.json`. | empty app at `/next/` |
-| 2 | **Lobby and character selection**: lobby stream, cookies, language, room passwords. | `/next/` |
-| 3 | **Room**: the D3 player animation (using the `d3` package directly), chat with `ChatCipher`, presence rings, the menu and the folding settings. | `/next/` |
-| 4 | **Game options**, including the iframe settings Qwixx uses. | `/next/` |
-| 5 | **Admin and logs pages.** | `/next/` |
-| 6 | **End-to-end tests in Playwright** against `/next/`, covering what `GameRoomE2ETest` and `MobileLobbyUxTest` check. The Selenium tests keep guarding GWT until the switch. | — |
-| 7 | **Switch.** Angular moves to `/`. Then delete the GWT client, `GameRoom-shared`, the RPC servlet and `GwtRpcPolicyController`, and update `deploy.sh`. | everyone |
+| #   | Step                                                                                                                                                                                                                                                                                                           | Where players see it  |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- |
+| 0   | **API spec first.** Write `gameroom_openapi.yaml` describing the existing REST and SSE endpoints and REST versions of the 17 RPC calls. Lint it with Redocly in CI before code generation. Spring implements interfaces generated from the spec, and contract tests check real responses. GWT keeps using RPC. | nothing changes       |
+| 1   | **Angular skeleton** in a new `client/` module (named like Qwixx's; it sits next to the GWT `GameRoom-client/` until step 7 deletes that), built by Maven and served at `/next/`, with all gates below. CI gets a single required `ci` job that needs every other job, plus the checklist's `ruleset.json`.    | empty app at `/next/` |
+| 2   | **Lobby and character selection**: lobby stream, cookies, language, room passwords.                                                                                                                                                                                                                            | `/next/`              |
+| 3   | **Room**: the D3 player animation (using the `d3` package directly), chat with `ChatCipher`, presence rings, the menu and the folding settings.                                                                                                                                                                | `/next/`              |
+| 4   | **Game options**, including the iframe settings Qwixx uses.                                                                                                                                                                                                                                                    | `/next/`              |
+| 5   | **Admin and logs pages.**                                                                                                                                                                                                                                                                                      | `/next/`              |
+| 6   | **End-to-end tests in Playwright** against `/next/`, covering what `GameRoomE2ETest` and `MobileLobbyUxTest` check. The Selenium tests keep guarding GWT until the switch.                                                                                                                                     | —                     |
+| 7   | **Switch.** Angular moves to `/`. Then delete the GWT client, `GameRoom-shared`, the RPC servlet and `GwtRpcPolicyController`, and update `deploy.sh`.                                                                                                                                                         | everyone              |
 
 ## Gates from day one
 
