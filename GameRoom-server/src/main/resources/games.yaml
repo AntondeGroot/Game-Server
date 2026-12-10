@@ -8,7 +8,7 @@ games:
       # The tomcat<N> unit setup-tomcat.sh installed; it keeps the default here and in
       # /opt/gameroom/games.yaml in step with TOMCAT_VERSION.
       unit: ${admin.logs.tomcat-unit:tomcat11.service}
-      minPlayers: 2
+      minPlayers: 1
       maxPlayers: 8
     - id: qwixx
       name: Qwixx
