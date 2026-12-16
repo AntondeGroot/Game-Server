@@ -23,7 +23,7 @@ import org.springframework.stereotype.Component;
  * Reads HTTP 4xx/5xx lines from nginx's access log. Expects the JSON
  * {@code log_format} configured in nginx.conf (fields: time, method, path, status).
  * Each request is attributed to a whitelisted app by its path prefix, exactly the
- * way nginx routes: /keezen/* -> keezen, /qwixx/* -> qwixx, everything else -> gameroom.
+ * way nginx routes: /tock/* -> tock, /qwixx/* -> qwixx, everything else -> gameroom.
  *
  * Only the fixed access.log* files in one configured directory are ever read —
  * no request input reaches the filesystem.

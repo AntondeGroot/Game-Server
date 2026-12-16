@@ -136,7 +136,7 @@ class RoomSseControllerTest {
         r.setName(name);
         r.setCreatedByUserId("creator-1");
         r.setStatus(GameStatus.WAITING);
-        r.setGameId("keezen");
+        r.setGameId("tock");
         roomStore.rooms.add(r);
         return r;
     }

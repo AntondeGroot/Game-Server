@@ -18,7 +18,7 @@ class GameTranslationsTest {
         return option;
     }
 
-    // Keezen translates its option labels itself (/game-options?locale=) and serves no
+    // Tock translates its option labels itself (/game-options?locale=) and serves no
     // i18n/{lang}.json; asking for one anyway cost two 404s (the language, then English) on every
     // options fetch. When every option already carries its label there is nothing to look up.
     @Test

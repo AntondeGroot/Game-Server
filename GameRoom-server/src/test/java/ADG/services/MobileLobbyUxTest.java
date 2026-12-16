@@ -354,7 +354,7 @@ class MobileLobbyUxTest {
         room.setName(name);
         room.setCreatedByUserId(creatorId);
         room.setStatus(GameStatus.WAITING);
-        room.setGameId("keezen");
+        room.setGameId("tock");
         room.setMinPlayers(2);
         room.setMaxPlayers(8);
         return room;

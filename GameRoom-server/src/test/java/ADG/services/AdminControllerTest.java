@@ -125,7 +125,7 @@ class AdminControllerTest {
         r.setName(name);
         r.setCreatedByUserId("creator-1");
         r.setStatus(GameStatus.WAITING);
-        r.setGameId("keezen");
+        r.setGameId("tock");
         return r;
     }
 }

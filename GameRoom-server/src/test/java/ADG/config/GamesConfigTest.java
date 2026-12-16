@@ -42,7 +42,7 @@ class GamesConfigTest {
     @Test
     void getAvailableReturnsConfiguredGames() {
         List<GameDefinition> games = new ArrayList<>();
-        games.add(buildGameDef("keezen"));
+        games.add(buildGameDef("tock"));
         games.add(buildGameDef("qwixx"));
         config.setAvailable(games);
 
@@ -82,20 +82,20 @@ class GamesConfigTest {
     @Test
     void findByIdReturnsGameWhenFound() {
         List<GameDefinition> games = new ArrayList<>();
-        games.add(buildGameDef("keezen"));
+        games.add(buildGameDef("tock"));
         games.add(buildGameDef("qwixx"));
         config.setAvailable(games);
 
-        Optional<GameDefinition> result = config.findById("keezen");
+        Optional<GameDefinition> result = config.findById("tock");
 
         assertTrue(result.isPresent());
-        assertEquals("keezen", result.get().getId());
+        assertEquals("tock", result.get().getId());
     }
 
     @Test
     void findByIdReturnsEmptyWhenNotFound() {
         List<GameDefinition> games = new ArrayList<>();
-        games.add(buildGameDef("keezen"));
+        games.add(buildGameDef("tock"));
         config.setAvailable(games);
 
         Optional<GameDefinition> result = config.findById("nonexistent");
@@ -115,10 +115,10 @@ class GamesConfigTest {
     @Test
     void findByIdIsCaseSensitive() {
         List<GameDefinition> games = new ArrayList<>();
-        games.add(buildGameDef("Keezen"));
+        games.add(buildGameDef("Tock"));
         config.setAvailable(games);
 
-        Optional<GameDefinition> result = config.findById("keezen");
+        Optional<GameDefinition> result = config.findById("tock");
 
         assertFalse(result.isPresent());
     }
@@ -126,7 +126,7 @@ class GamesConfigTest {
     @Test
     void findByIdWithNullReturnsEmpty() {
         List<GameDefinition> games = new ArrayList<>();
-        games.add(buildGameDef("keezen"));
+        games.add(buildGameDef("tock"));
         config.setAvailable(games);
 
         Optional<GameDefinition> result = config.findById(null);
@@ -137,17 +137,17 @@ class GamesConfigTest {
     @Test
     void findByIdReturnsFirsMatchWhenDuplicates() {
         List<GameDefinition> games = new ArrayList<>();
-        GameDefinition g1 = buildGameDef("keezen");
-        GameDefinition g2 = buildGameDef("keezen");
+        GameDefinition g1 = buildGameDef("tock");
+        GameDefinition g2 = buildGameDef("tock");
         g2.setName("Duplicate");
         games.add(g1);
         games.add(g2);
         config.setAvailable(games);
 
-        Optional<GameDefinition> result = config.findById("keezen");
+        Optional<GameDefinition> result = config.findById("tock");
 
         assertTrue(result.isPresent());
-        assertEquals("Game: keezen", result.get().getName());
+        assertEquals("Game: tock", result.get().getName());
     }
 
     @Test

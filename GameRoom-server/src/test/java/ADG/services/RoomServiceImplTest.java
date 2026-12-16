@@ -138,7 +138,7 @@ class RoomServiceImplTest {
         r.setName(name);
         r.setCreatedByUserId("creator-1");
         r.setStatus(GameStatus.WAITING);
-        r.setGameId("keezen");
+        r.setGameId("tock");
         return r;
     }
 
@@ -249,7 +249,7 @@ class RoomServiceImplTest {
     void createRoomSetsMinPlayersFromConfig() throws RoomServiceException {
         GameDefinition game = mock(GameDefinition.class);
         when(game.getMinPlayers()).thenReturn(4);
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(game));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(game));
 
         Room room = buildRoom("Alpha");
         service.createRoom(room);
@@ -261,7 +261,7 @@ class RoomServiceImplTest {
     void createRoomSetsMaxPlayersFromConfig() throws RoomServiceException {
         GameDefinition game = mock(GameDefinition.class);
         when(game.getMaxPlayers()).thenReturn(6);
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(game));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(game));
 
         Room room = buildRoom("Alpha");
         service.createRoom(room);
@@ -717,7 +717,7 @@ class RoomServiceImplTest {
 
     private GameDefinition gameDefWithBaseUrl(String baseUrl) {
         GameDefinition def = new GameDefinition();
-        def.setId("keezen");
+        def.setId("tock");
         def.setBaseUrl(baseUrl);
         return def;
     }
@@ -725,7 +725,7 @@ class RoomServiceImplTest {
     @Test
     void verifyGameSessionsExistReturnsRoomToLobbyWhenSessionGone() {
         Room room = buildPlayingRoom("Alpha", "session-1");
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
         when(restTemplate.getForObject("http://game-server/games/session-1", Map.class))
                 .thenThrow(new ResourceAccessException("connection refused"));
 
@@ -740,7 +740,7 @@ class RoomServiceImplTest {
     @Test
     void verifyGameSessionsExistKeepsRoomWhenVersionChanges() {
         Room room = buildPlayingRoom("Alpha", "session-1");
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
         when(restTemplate.getForObject("http://game-server/games/session-1", Map.class))
                 .thenReturn(Map.of());
         when(restTemplate.getForObject("http://game-server/gamestates/session-1", Map.class))
@@ -757,7 +757,7 @@ class RoomServiceImplTest {
     @Test
     void verifyGameSessionsExistDeletesStaleGameButKeepsTheRoom() {
         Room room = buildPlayingRoom("Alpha", "session-1");
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
         when(restTemplate.getForObject("http://game-server/games/session-1", Map.class))
                 .thenReturn(Map.of());
         when(restTemplate.getForObject("http://game-server/gamestates/session-1", Map.class))
@@ -778,7 +778,7 @@ class RoomServiceImplTest {
     @Test
     void verifyGameSessionsExistKeepsRoomWhenVersionUnchangedLessThanOneHour() {
         Room room = buildPlayingRoom("Alpha", "session-1");
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
         when(restTemplate.getForObject("http://game-server/games/session-1", Map.class))
                 .thenReturn(Map.of());
         when(restTemplate.getForObject("http://game-server/gamestates/session-1", Map.class))
@@ -803,7 +803,7 @@ class RoomServiceImplTest {
     @Test
     void verifyGameSessionsExistSkipsRoomWithNoGameDefinition() {
         Room room = buildPlayingRoom("Alpha", "session-1");
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.empty());
+        when(gamesConfig.findById("tock")).thenReturn(Optional.empty());
 
         service.verifyGameSessionsExist();
 
@@ -814,7 +814,7 @@ class RoomServiceImplTest {
     @Test
     void verifyGameSessionsExistSkipsVersionCheckWhenVersionMissing() {
         Room room = buildPlayingRoom("Alpha", "session-1");
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
         when(restTemplate.getForObject("http://game-server/games/session-1", Map.class))
                 .thenReturn(Map.of());
         when(restTemplate.getForObject("http://game-server/gamestates/session-1", Map.class))
@@ -831,7 +831,7 @@ class RoomServiceImplTest {
     @Test
     void verifyGameSessionsExistResetsRoomToWaitingWhenGameFinishedAndPlayerIsBack() {
         Room room = buildPlayingRoom("Alpha", "session-1");
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
         // GET /games/{sid} returns status: FINISHED — matches Qwixx's GameInfo OpenAPI shape
         when(restTemplate.getForObject("http://game-server/games/session-1", Map.class))
                 .thenReturn(Map.of("sessionId", "session-1", "status", "FINISHED",
@@ -854,7 +854,7 @@ class RoomServiceImplTest {
         // restart is invisible AND drops the room into the empty-room reaper mid-replay. It must stay
         // PLAYING until a player actually returns.
         Room room = buildPlayingRoom("Alpha", "session-1");
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
         when(restTemplate.getForObject("http://game-server/games/session-1", Map.class))
                 .thenReturn(Map.of("sessionId", "session-1", "status", "FINISHED",
                                    "playerCount", 1, "maxPlayers", 4));
@@ -876,7 +876,7 @@ class RoomServiceImplTest {
         // inactivity TTL — but only the game. The room drops back to WAITING and is left to the
         // empty-room reaper, so returning players can still start something new in it.
         Room room = buildPlayingRoom("Alpha", "session-1");
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
         when(restTemplate.getForObject("http://game-server/games/session-1", Map.class))
                 .thenReturn(Map.of("sessionId", "session-1", "status", "FINISHED",
                                    "playerCount", 1, "maxPlayers", 4));
@@ -1333,7 +1333,7 @@ class RoomServiceImplTest {
     @Test
     void endGameByHostClosesTheSessionAndReturnsTheRoomToGameSelection() throws RoomServiceException {
         Room room = buildPlayingRoom("Alpha", "session-1");
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
 
         service.endGame(room.getId());
 
@@ -1362,7 +1362,7 @@ class RoomServiceImplTest {
         Room room = buildPlayingRoom("Alpha", "session-1");
         room.setAnyPlayerCanSetOptions(true);
         doReturn("player-2").when(service).getPlayerIdFromRequest();
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
 
         service.endGame(room.getId());
 
@@ -1389,7 +1389,7 @@ class RoomServiceImplTest {
         // The host's way out of a stuck game must not depend on the game server answering —
         // that is often the very reason the game is stuck.
         Room room = buildPlayingRoom("Alpha", "session-1");
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
         doThrow(new ResourceAccessException("connection refused"))
                 .when(restTemplate).delete("http://game-server/games/session-1");
 
@@ -1466,7 +1466,7 @@ class RoomServiceImplTest {
 
         GameDefinition gameDef = gameDefWithBaseUrl("http://game-server");
         gameDef.setMinPlayers(2);
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDef));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDef));
 
         // Default option declared by the game server: base = true
         GameOption baseOption = new GameOption();
@@ -1510,7 +1510,7 @@ class RoomServiceImplTest {
         service.publishRoom(room.getId());
         GameDefinition gameDef = gameDefWithBaseUrl("http://game-server");
         gameDef.setMinPlayers(2);
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDef));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDef));
 
         RoomServiceException ex = assertThrows(RoomServiceException.class,
                 () -> service.startGame(room.getId()));
@@ -1528,7 +1528,7 @@ class RoomServiceImplTest {
         room.getGameOptions().put("base", "true");
         service.createRoom(room);
         service.publishRoom(room.getId());
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
         when(restTemplate.postForObject(eq("http://game-server/games"), any(), eq(Map.class)))
                 .thenThrow(new ResourceAccessException("Connection refused"));
 
@@ -1549,7 +1549,7 @@ class RoomServiceImplTest {
         room.getGameOptions().put("base", "true");
         service.createRoom(room);
         service.publishRoom(room.getId());
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
         when(restTemplate.postForObject(eq("http://game-server/games"), any(), eq(Map.class)))
                 .thenReturn(Map.of("sessionId", "session-1"));
         byte[] body = "{\"message\": \"Player name is taken\"}".getBytes(StandardCharsets.UTF_8);
@@ -1575,7 +1575,7 @@ class RoomServiceImplTest {
         room.getGameOptions().put("base", "true");
         service.createRoom(room);
         service.publishRoom(room.getId());
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDefWithBaseUrl("http://game-server")));
         when(spriteSheetsConfig.botProfileIndices()).thenReturn(List.of(40, 41));
         when(restTemplate.postForObject(eq("http://game-server/games"), any(), eq(Map.class)))
                 .thenReturn(Map.of("sessionId", "session-1"));
@@ -1588,7 +1588,7 @@ class RoomServiceImplTest {
                 Map.of("botProfilePics", List.of(40, 41),
                         "callbackUrl", "http://localhost:4100/rooms/" + room.getId() + "/game-finished"),
                 Void.class);
-        assertEquals("/keezen", service.getRoomById(room.getId()).getGameBaseUrl());
+        assertEquals("/tock", service.getRoomById(room.getId()).getGameBaseUrl());
     }
 
     @Test

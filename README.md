@@ -224,7 +224,7 @@ After a successful response the GameRoom redirects each player's browser to:
 /<gameId>/?sessionid={sessionId}&playerid={playerId}&locale={en|nl|...}
 ```
 
-`<gameId>` is the `id` field from `games.yaml` (e.g. `/keezen/`). The redirect is a relative path served through nginx — `baseUrl` is used for server-to-server calls only, not for the browser redirect. Use these query parameters to identify who is playing and in which session.
+`<gameId>` is the `id` field from `games.yaml` (e.g. `/tock/`). The redirect is a relative path served through nginx — `baseUrl` is used for server-to-server calls only, not for the browser redirect. Use these query parameters to identify who is playing and in which session.
 
 **Error handling:** if steps 2 or 3 fail, the GameRoom immediately sends `DELETE /games/{sessionId}` to clean up. Your server should handle this even for partially-created sessions.
 

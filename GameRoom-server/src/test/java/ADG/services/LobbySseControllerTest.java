@@ -124,7 +124,7 @@ class LobbySseControllerTest {
         r.setName(name);
         r.setCreatedByUserId("creator-1");
         r.setStatus(status);
-        r.setGameId("keezen");
+        r.setGameId("tock");
         return r;
     }
 }

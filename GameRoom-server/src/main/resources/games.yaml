@@ -1,10 +1,10 @@
 games:
   available:
-    - id: keezen
-      name: Keezen
+    - id: tock
+      name: Tock
       # A WAR in the shared Tomcat (setup-tomcat.sh), like Qwixx below.
-      baseUrl: http://localhost:8090/keezen
-      healthUrl: http://localhost:80/keezen/
+      baseUrl: http://localhost:8090/tock
+      healthUrl: http://localhost:80/tock/
       # The tomcat<N> unit setup-tomcat.sh installed; it keeps the default here and in
       # /opt/gameroom/games.yaml in step with TOMCAT_VERSION.
       unit: ${admin.logs.tomcat-unit:tomcat11.service}

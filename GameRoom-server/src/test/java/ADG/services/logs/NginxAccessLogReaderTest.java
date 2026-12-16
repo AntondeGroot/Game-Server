@@ -36,7 +36,7 @@ class NginxAccessLogReaderTest {
     void keepsLegitAppFourXx() {
         // Real app 4xx (a bad game move, an unknown room) must never be hidden.
         assertFalse(NginxAccessLogReader.isScannerNoise("/qwixx/move", 400));
-        assertFalse(NginxAccessLogReader.isScannerNoise("/keezen/", 404));
+        assertFalse(NginxAccessLogReader.isScannerNoise("/tock/", 404));
         assertFalse(NginxAccessLogReader.isScannerNoise("/rooms/abc/players/x", 404));
     }
 }
