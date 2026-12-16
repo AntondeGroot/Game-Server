@@ -165,7 +165,9 @@ $SSH "sudo systemctl daemon-reload && sudo systemctl enable cloudflared"
 
 echo "📝 Writing games config..."
 $SCP GameRoom-server/src/main/resources/games.yaml "$TARGET:/home/ubuntu/games.yaml"
-$SSH "sudo mv /home/ubuntu/games.yaml /opt/gameroom/games.yaml"
+# The game room reads this file only when it starts, so restart it if it is running. On a first
+# setup it isn't yet (deploy.sh installs it), and try-restart leaves it alone.
+$SSH "sudo mv /home/ubuntu/games.yaml /opt/gameroom/games.yaml && sudo systemctl try-restart gameroom"
 
 echo "🔄 Restarting cloudflared..."
 # Last, and detached through systemd-run: through my-pi-ext the restart cuts this SSH connection,
