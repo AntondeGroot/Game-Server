@@ -72,7 +72,7 @@ Run the setup script:
 This will:
 
 - Install and configure nginx
-- Install the shared Tomcat on `127.0.0.1:8090` (`setup-tomcat.sh`, also runnable on its own; version 11 by default, `TOMCAT_VERSION=<N>` picks another). Games that ship as a WAR, such as Qwixx, deploy `<name>.war` into `/var/lib/tomcat<N>/webapps` and are served at `/<name>`
+- Install the shared Tomcat on `127.0.0.1:8090` (`setup-tomcat.sh`, also runnable on its own; version 11 by default, `TOMCAT_VERSION=<N>` picks another). Games that ship as a WAR deploy `<name>.war` into `/var/lib/tomcat<N>/webapps` and are served at `/<name>`
 - Install cloudflared and start it as a service
 - Write `/opt/gameroom/games.yaml` with the correct `baseUrl`
 
@@ -128,7 +128,7 @@ If `SSH_DOMAIN` is set in `deploy.local.conf`, `setup-pi.sh` adds an SSH ingress
 
 After this, `deploy.sh` will automatically fall back to `my-pi-ext` when `my-pi` is unreachable.
 
-**Keezen and Qwixx** run as `keezen.war` and `qwixx.war` in the shared Tomcat (`setup-tomcat.sh`), which serves each at the context path matching its WAR name. Each game's own `deploy.sh` drops its WAR into `/var/lib/tomcat<N>/webapps` of the running Tomcat.
+**The games** run as `<name>.war` in the shared Tomcat (`setup-tomcat.sh`), which serves each at the context path matching its WAR name. Each game's own `deploy.sh` drops its WAR into `/var/lib/tomcat<N>/webapps` of the running Tomcat. It also installs the game's nginx route as `/etc/nginx/app-routes/<name>.conf`, which this project's `nginx.conf` includes inside its `server` block: the game room's site lists no games, so a new game needs no change here.
 
 </details>
 
@@ -436,14 +436,14 @@ never reach the Pi.
 
 When it's done, this is what runs on the Pi:
 
-| Service                     | Listens on       | Serves                                                                        |
-| --------------------------- | ---------------- | ----------------------------------------------------------------------------- |
-| `cloudflared`               | outgoing only    | forwards the public domains to nginx                                          |
-| `nginx`                     | port 80          | sends `/keezen/` and `/qwixx/` to Tomcat and everything else to the game room |
-| `gameroom`                  | port 4100        | the lobby and rooms                                                           |
-| `tomcat<N>` (11 by default) | `127.0.0.1:8090` | Keezen and Qwixx                                                              |
+| Service                     | Listens on       | Serves                                                                                                   |
+| --------------------------- | ---------------- | -------------------------------------------------------------------------------------------------------- |
+| `cloudflared`               | outgoing only    | forwards the public domains to nginx                                                                     |
+| `nginx`                     | port 80          | sends each app's route (`/etc/nginx/app-routes/*.conf`) to that app and everything else to the game room |
+| `gameroom`                  | port 4100        | the lobby and rooms                                                                                      |
+| `tomcat<N>` (11 by default) | `127.0.0.1:8090` | the games that ship as a WAR                                                                             |
 
-After a reboot, Keezen and Qwixx take about a minute to answer while Tomcat deploys them.
+After a reboot, the games in Tomcat take about a minute to answer while Tomcat deploys them.
 
 ## 6. Keep it up to date
 
