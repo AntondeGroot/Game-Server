@@ -36,7 +36,7 @@ public class GameCatalogService {
 
     /** The reachable games, each named in {@code language}. */
     public List<GameDefinition> getAvailableGames(String language) {
-        return gamesConfig.getAvailable().stream()
+        return gamesConfig.all().stream()
                 .filter(game -> isReachable(game.getHealthUrl()))
                 .map(game -> withLocalizedName(game, language))
                 .toList();

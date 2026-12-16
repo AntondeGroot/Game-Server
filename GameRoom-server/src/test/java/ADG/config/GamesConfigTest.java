@@ -4,9 +4,14 @@ import ADG.Lobby.GameDefinition;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.junit.jupiter.api.io.TempDir;
+import org.springframework.mock.env.MockEnvironment;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -178,5 +183,24 @@ class GamesConfigTest {
         assertEquals("alpha", result.get(0).getId());
         assertEquals("beta", result.get(1).getId());
         assertEquals("gamma", result.get(2).getId());
+    }
+
+    // ── drop-ins ─────────────────────────────────────────────────────────
+
+    @Test
+    void aDropInReplacesTheGamesYamlEntryWithItsIdInTheSamePlace(@TempDir Path dropInFolder) throws IOException {
+        config.setAvailable(new ArrayList<>(List.of(buildGameDef("keezen"), buildGameDef("qwixx"))));
+        Files.writeString(dropInFolder.resolve("keezen.yaml"), """
+                id: keezen
+                name: Tock
+                baseUrl: http://localhost:8090/tock
+                """);
+        config.readDropInsFrom(new GameDropIns(dropInFolder, new MockEnvironment()));
+
+        List<GameDefinition> games = config.all();
+
+        assertEquals(List.of("keezen", "qwixx"), games.stream().map(GameDefinition::getId).toList());
+        assertEquals("http://localhost:8090/tock", games.get(0).getBaseUrl());
+        assertEquals("http://localhost:8090/tock", config.findById("keezen").orElseThrow().getBaseUrl());
     }
 }

@@ -44,13 +44,13 @@ class GameCatalogServiceTest {
 
     @Test
     void returnsNothingWhenNoGamesAreConfigured() {
-        when(gamesConfig.getAvailable()).thenReturn(List.of());
+        when(gamesConfig.all()).thenReturn(List.of());
         assertTrue(catalog.getAvailableGames("en").isEmpty());
     }
 
     @Test
     void usesLocalizedNameFromGame() {
-        when(gamesConfig.getAvailable()).thenReturn(List.of(gameDef("tock", "Tock", "http://game")));
+        when(gamesConfig.all()).thenReturn(List.of(gameDef("tock", "Tock", "http://game")));
         doReturn(true).when(catalog).isReachable("http://game/health");
         when(restTemplate.getForObject("http://game/game-name?locale=de", Map.class))
                 .thenReturn(Map.of("name", "Dog"));
@@ -65,7 +65,7 @@ class GameCatalogServiceTest {
 
     @Test
     void fallsBackToConfigNameWhenGameHasNoLocalizedName() {
-        when(gamesConfig.getAvailable()).thenReturn(List.of(gameDef("tock", "Tock", "http://game")));
+        when(gamesConfig.all()).thenReturn(List.of(gameDef("tock", "Tock", "http://game")));
         doReturn(true).when(catalog).isReachable("http://game/health");
         when(restTemplate.getForObject("http://game/game-name?locale=de", Map.class))
                 .thenThrow(new ResourceAccessException("game down"));
@@ -77,7 +77,7 @@ class GameCatalogServiceTest {
 
     @Test
     void cachesLocalizedNamePerLanguage() {
-        when(gamesConfig.getAvailable()).thenReturn(List.of(gameDef("tock", "Tock", "http://game")));
+        when(gamesConfig.all()).thenReturn(List.of(gameDef("tock", "Tock", "http://game")));
         doReturn(true).when(catalog).isReachable("http://game/health");
         when(restTemplate.getForObject("http://game/game-name?locale=de", Map.class))
                 .thenReturn(Map.of("name", "Dog"));
