@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# Shared Tomcat for the games that deploy as a WAR (Keezen and Qwixx). Each app drops <name>.war into
+# Shared Tomcat for the games that deploy as a WAR. Each game drops <name>.war into
 # /var/lib/tomcat<N>/webapps and is served at /<name>; nginx forwards /<name>/ without stripping it.
 # Standalone so it can run on a live Pi: unlike setup-pi.sh it never rewrites the nginx site file.
 #
