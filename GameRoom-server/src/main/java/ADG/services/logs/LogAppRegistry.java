@@ -33,7 +33,7 @@ public class LogAppRegistry {
     public List<LogApp> all() {
         Map<String, LogApp> apps = new LinkedHashMap<>();
         apps.put("gameroom", new LogApp("gameroom", "GameRoom", gameroomUnit, gameroomHealthUrl));
-        for (GameDefinition g : gamesConfig.getAvailable()) {
+        for (GameDefinition g : gamesConfig.all()) {
             if (g.getUnit() != null && !g.getUnit().isBlank()) {
                 apps.put(g.getId(), new LogApp(g.getId(), g.getName(), g.getUnit(), g.getHealthUrl()));
             }

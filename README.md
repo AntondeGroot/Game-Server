@@ -74,7 +74,7 @@ This will:
 - Install and configure nginx
 - Install the shared Tomcat on `127.0.0.1:8090` (`setup-tomcat.sh`, also runnable on its own; version 11 by default, `TOMCAT_VERSION=<N>` picks another). Games that ship as a WAR deploy `<name>.war` into `/var/lib/tomcat<N>/webapps` and are served at `/<name>`
 - Install cloudflared and start it as a service
-- Write `/opt/gameroom/games.yaml` with the correct `baseUrl`
+- Write `/opt/gameroom/games.yaml`, the games the GameRoom lists besides those that installed themselves in `/opt/gameroom/games.d`
 
 The script reads `deploy.local.conf` from the project root to decide which tunnel mode to use:
 
@@ -143,22 +143,31 @@ After this, `deploy.sh` will automatically fall back to `my-pi-ext` when `my-pi`
 
 This section documents the contract a game server must fulfil to work with the GameRoom lobby. The GameRoom calls your game server over HTTP; your game does not call the GameRoom directly (except to fetch profile pictures).
 
-## Port & registration
+## Registration
 
-Pick a port that does not clash with existing games and add an entry to `GameRoom-server/src/main/resources/games.yaml` (or `/opt/gameroom/games.yaml` on the Pi):
+A game lists itself: its deploy writes one file, `/opt/gameroom/games.d/<id>.yaml`, on the Pi. The
+GameRoom reads that folder again whenever a file in it changes, so adding, moving or renaming a game
+needs no change to the GameRoom and no restart. The file holds one game:
 
 ```yaml
-games:
-  available:
-    - id: mygame
-      name: My Game
-      baseUrl: http://localhost:4400 # used for server-to-server API calls
-      healthUrl: http://localhost:80/mygame/ # used to check if the game is reachable
-      minPlayers: 2
-      maxPlayers: 4
+id: mygame
+name: My Game # a fallback: the GameRoom asks the game for its name (GET /game-name?locale=xx)
+baseUrl: http://localhost:8090/mygame # used for server-to-server API calls
+healthUrl: http://localhost:80/mygame/ # used to check if the game is reachable
+unit: tomcat11.service # optional: the systemd unit whose journal the admin logs page shows
+minPlayers: 2
+maxPlayers: 4
 ```
 
-The GameRoom uses `baseUrl` as the root for all API calls to your server. `healthUrl` is polled with a HEAD request to decide whether to show the game in the lobby — typically the nginx path on the Pi. On the Pi, `baseUrl` should use the game's local port (nginx / Cloudflare handles external exposure).
+Write it under a name that doesn't end in `.yaml` and then rename it, so the GameRoom never reads
+half a file. Tock and Qwixx do this in their deploy scripts (`ops/gameroom-entry.yaml`). A file the
+GameRoom can't read, or one without an `id` and `baseUrl`, is skipped with a warning in its log.
+
+`GameRoom-server/src/main/resources/games.yaml` (copied to `/opt/gameroom/games.yaml` on the Pi by
+`setup-pi.sh`) can list games too, for local development; an entry in `games.d` replaces the
+`games.yaml` entry with the same `id`.
+
+The GameRoom uses `baseUrl` as the root for all API calls to your server. `healthUrl` is polled with a HEAD request to decide whether to show the game in the lobby — typically the nginx path on the Pi. On the Pi, `baseUrl` should point at the game on the Pi itself, such as the shared Tomcat on port 8090 (nginx / Cloudflare handles external exposure).
 
 ---
 
@@ -224,7 +233,7 @@ After a successful response the GameRoom redirects each player's browser to:
 /<gameId>/?sessionid={sessionId}&playerid={playerId}&locale={en|nl|...}
 ```
 
-`<gameId>` is the `id` field from `games.yaml` (e.g. `/tock/`). The redirect is a relative path served through nginx — `baseUrl` is used for server-to-server calls only, not for the browser redirect. Use these query parameters to identify who is playing and in which session.
+`<gameId>` is the game's `id` (e.g. `/tock/`). The redirect is a relative path served through nginx — `baseUrl` is used for server-to-server calls only, not for the browser redirect. Use these query parameters to identify who is playing and in which session.
 
 **Error handling:** if steps 2 or 3 fail, the GameRoom immediately sends `DELETE /games/{sessionId}` to clean up. Your server should handle this even for partially-created sessions.
 
@@ -353,7 +362,7 @@ Messages are encrypted with the room ID as the cipher key (see `ChatCipher`). Th
 | `GET /game-options`        | Optional — returns array of option objects for the lobby |
 | Redirect params            | Read `?sessionid=`, `?playerid=`, `?locale=` on load     |
 | Profile pictures           | Fetch from `GET <gameroom>/profile-pic/{index}`          |
-| Port registration          | Add `baseUrl` to `games.yaml`                            |
+| Registration               | Write `/opt/gameroom/games.d/<id>.yaml`                  |
 
 </details>
 
