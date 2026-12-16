@@ -40,7 +40,26 @@ if ! $SSH "test -x $JAVA_HOME_DIR/bin/java"; then
 fi
 
 echo "📦 Installing $TOMCAT..."
-$SSH "sudo apt-get install -y --no-install-recommends $TOMCAT"
+# Ubuntu's security mirror is several servers, and one can briefly lack a package its index already
+# lists: a 404 that apt's own retries don't get past. A new try may reach another server. If none
+# has it but a version of $TOMCAT is installed, keep that one: the apps only need a Tomcat, not its
+# newest release.
+INSTALL_TRIES=3
+for try in $(seq 1 $INSTALL_TRIES); do
+  if $SSH "sudo apt-get install -y --no-install-recommends $TOMCAT"; then
+    break
+  fi
+  if [ "$try" -lt "$INSTALL_TRIES" ]; then
+    echo "⏳ Download failed; trying again in 15 seconds ($try of $INSTALL_TRIES)..."
+    sleep 15
+  elif INSTALLED=$($SSH "dpkg-query -W -f='\${Status} \${Version}' $TOMCAT 2>/dev/null" | awk '/install ok installed/ {print $NF}') \
+      && [ -n "$INSTALLED" ]; then
+    echo "⚠️  Could not upgrade $TOMCAT; carrying on with the installed $INSTALLED. Run this again later to upgrade."
+  else
+    echo "❌ Could not install $TOMCAT. Ubuntu's mirror may be mid-update: try again in a while."
+    exit 1
+  fi
+done
 
 # Any other installed tomcat<N> would fight over the port, so retire it and carry its apps over.
 OLD_TOMCATS=$($SSH "systemctl list-unit-files 'tomcat*.service' --no-legend | awk '{print \$1}' \
