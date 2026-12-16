@@ -8,7 +8,7 @@ public class GameDefinition implements IsSerializable {
     private String name;
     private String baseUrl;
     private String healthUrl;
-    /** systemd unit name (e.g. "keezen.service") — used by the admin logs page to
+    /** systemd unit name (e.g. "tock.service") — used by the admin logs page to
      *  read this game's journald logs. Null when the game isn't a local systemd service. */
     private String unit;
     private int minPlayers;

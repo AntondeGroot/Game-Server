@@ -13,7 +13,7 @@ public class GameTranslations {
 
     /**
      * Whether the game's i18n/{lang}.json has to be fetched for these options: only when one of
-     * them comes without a label of its own. A game that localizes its options itself (Keezen,
+     * them comes without a label of its own. A game that localizes its options itself (Tock,
      * via /game-options?locale=) serves no such file, so asking for it is two 404s per fetch.
      */
     public static boolean isNeededFor(List<GameOption> options) {

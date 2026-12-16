@@ -12,13 +12,13 @@ class JournaldLogReaderTest {
     @Test
     void acceptsRealUnitNames() {
         assertTrue(JournaldLogReader.isSafeUnit("gameroom.service"));
-        assertTrue(JournaldLogReader.isSafeUnit("keezen.service"));
+        assertTrue(JournaldLogReader.isSafeUnit("tock.service"));
         assertTrue(JournaldLogReader.isSafeUnit("my-app@1.service"));
     }
 
     @Test
     void rejectsShellMetacharsAndFlagsInUnit() {
-        assertFalse(JournaldLogReader.isSafeUnit("keezen.service; rm -rf /"));
+        assertFalse(JournaldLogReader.isSafeUnit("tock.service; rm -rf /"));
         assertFalse(JournaldLogReader.isSafeUnit("$(whoami)"));
         assertFalse(JournaldLogReader.isSafeUnit("a`id`"));
         assertFalse(JournaldLogReader.isSafeUnit("a b"));          // space

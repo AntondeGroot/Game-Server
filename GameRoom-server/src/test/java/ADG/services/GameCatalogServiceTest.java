@@ -50,7 +50,7 @@ class GameCatalogServiceTest {
 
     @Test
     void usesLocalizedNameFromGame() {
-        when(gamesConfig.getAvailable()).thenReturn(List.of(gameDef("keezen", "Keezen", "http://game")));
+        when(gamesConfig.getAvailable()).thenReturn(List.of(gameDef("tock", "Tock", "http://game")));
         doReturn(true).when(catalog).isReachable("http://game/health");
         when(restTemplate.getForObject("http://game/game-name?locale=de", Map.class))
                 .thenReturn(Map.of("name", "Dog"));
@@ -59,25 +59,25 @@ class GameCatalogServiceTest {
 
         assertEquals(1, games.size());
         assertEquals("Dog", games.get(0).getName(), "name comes from the game's /game-name");
-        assertEquals("keezen", games.get(0).getId(), "other fields are preserved");
+        assertEquals("tock", games.get(0).getId(), "other fields are preserved");
         assertEquals(8, games.get(0).getMaxPlayers());
     }
 
     @Test
     void fallsBackToConfigNameWhenGameHasNoLocalizedName() {
-        when(gamesConfig.getAvailable()).thenReturn(List.of(gameDef("keezen", "Keezen", "http://game")));
+        when(gamesConfig.getAvailable()).thenReturn(List.of(gameDef("tock", "Tock", "http://game")));
         doReturn(true).when(catalog).isReachable("http://game/health");
         when(restTemplate.getForObject("http://game/game-name?locale=de", Map.class))
                 .thenThrow(new ResourceAccessException("game down"));
 
         List<GameDefinition> games = catalog.getAvailableGames("de");
 
-        assertEquals("Keezen", games.get(0).getName(), "falls back to the configured name");
+        assertEquals("Tock", games.get(0).getName(), "falls back to the configured name");
     }
 
     @Test
     void cachesLocalizedNamePerLanguage() {
-        when(gamesConfig.getAvailable()).thenReturn(List.of(gameDef("keezen", "Keezen", "http://game")));
+        when(gamesConfig.getAvailable()).thenReturn(List.of(gameDef("tock", "Tock", "http://game")));
         doReturn(true).when(catalog).isReachable("http://game/health");
         when(restTemplate.getForObject("http://game/game-name?locale=de", Map.class))
                 .thenReturn(Map.of("name", "Dog"));
@@ -90,47 +90,47 @@ class GameCatalogServiceTest {
 
     @Test
     void optionsComeFromTheGameInTheRequestedLanguage() {
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDef("keezen", "Keezen", "http://game")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDef("tock", "Tock", "http://game")));
         GameOption[] fromGame = {option("teams", false)};
         when(restTemplate.getForObject("http://game/game-options?locale=nl", GameOption[].class))
                 .thenReturn(fromGame);
 
-        List<GameOption> options = catalog.optionsFor("keezen", "nl", false).orElseThrow();
+        List<GameOption> options = catalog.optionsFor("tock", "nl", false).orElseThrow();
 
         assertEquals(List.of("teams"), options.stream().map(GameOption::getKey).toList());
     }
 
     @Test
     void playersDoNotSeeAdminOnlyOptions() {
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDef("keezen", "Keezen", "http://game")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDef("tock", "Tock", "http://game")));
         GameOption[] fromGame = {option("teams", false), option("birthdayMode", true)};
         when(restTemplate.getForObject("http://game/game-options?locale=en", GameOption[].class))
                 .thenReturn(fromGame);
 
-        List<GameOption> options = catalog.optionsFor("keezen", "en", false).orElseThrow();
+        List<GameOption> options = catalog.optionsFor("tock", "en", false).orElseThrow();
 
         assertEquals(List.of("teams"), options.stream().map(GameOption::getKey).toList());
     }
 
     @Test
     void adminsAlsoSeeAdminOnlyOptions() {
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDef("keezen", "Keezen", "http://game")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDef("tock", "Tock", "http://game")));
         GameOption[] fromGame = {option("teams", false), option("birthdayMode", true)};
         when(restTemplate.getForObject("http://game/game-options?locale=en", GameOption[].class))
                 .thenReturn(fromGame);
 
-        List<GameOption> options = catalog.optionsFor("keezen", "en", true).orElseThrow();
+        List<GameOption> options = catalog.optionsFor("tock", "en", true).orElseThrow();
 
         assertEquals(List.of("teams", "birthdayMode"), options.stream().map(GameOption::getKey).toList());
     }
 
     @Test
     void aGameThatIsDownOffersNoOptions() {
-        when(gamesConfig.findById("keezen")).thenReturn(Optional.of(gameDef("keezen", "Keezen", "http://game")));
+        when(gamesConfig.findById("tock")).thenReturn(Optional.of(gameDef("tock", "Tock", "http://game")));
         when(restTemplate.getForObject("http://game/game-options?locale=en", GameOption[].class))
                 .thenThrow(new ResourceAccessException("game down"));
 
-        assertEquals(Optional.of(List.of()), catalog.optionsFor("keezen", "en", false));
+        assertEquals(Optional.of(List.of()), catalog.optionsFor("tock", "en", false));
     }
 
     @Test

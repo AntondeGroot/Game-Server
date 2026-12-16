@@ -42,7 +42,7 @@ class LanguageSwitchPreservePresenterTest {
         testRoom = new Room();
         testRoom.setId("room-123");
         testRoom.setName("Test Room");
-        testRoom.setGameId("keezen");
+        testRoom.setGameId("tock");
         testRoom.setCreatedByUserId("player-1");
         testRoom.setStatus(GameStatus.PENDING);
         testRoom.setGameBaseUrl("http://localhost:4200");
@@ -124,7 +124,7 @@ class LanguageSwitchPreservePresenterTest {
 
         // - Language changed but room data intact ✓
         assertEquals("room-123", testRoom.getId());
-        assertEquals("keezen", testRoom.getGameId());
+        assertEquals("tock", testRoom.getGameId());
     }
 
     @Test

@@ -21,7 +21,7 @@ import org.springframework.test.web.servlet.MockMvc;
 
 /**
  * Checks {@code PUT /rooms/{roomId}/game} against gameroom_openapi.yaml. The games come from
- * games.yaml: keezen (2–8 players) and qwixx (1–5, embedded settings).
+ * games.yaml: tock (2–8 players) and qwixx (1–5, embedded settings).
  */
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
 @AutoConfigureMockMvc
@@ -85,9 +85,9 @@ class SelectGameTest {
             .cookie(new Cookie("playerid", "player-2"))
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
-                {"gameId": "keezen"}"""))
+                {"gameId": "tock"}"""))
         .andExpect(status().isOk())
-        .andExpect(jsonPath("$.gameId", is("keezen")));
+        .andExpect(jsonPath("$.gameId", is("tock")));
   }
 
   @Test
@@ -100,7 +100,7 @@ class SelectGameTest {
             .cookie(HOST)
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
-                {"gameId": "keezen"}"""))
+                {"gameId": "tock"}"""))
         .andExpect(status().isOk())
         .andExpect(jsonPath("$.gameOptions", anEmptyMap()));
   }

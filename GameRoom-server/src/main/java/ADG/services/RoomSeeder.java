@@ -30,7 +30,7 @@ class RoomSeeder {
         room.setId(UUID.randomUUID().toString());
         room.setName("Test Room");
         room.setStatus(GameStatus.WAITING);
-        room.setGameId("keezen");
+        room.setGameId("tock");
         room.setMinPlayers(2);
 
         for (String[] p : players) {

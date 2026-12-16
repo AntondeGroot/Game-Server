@@ -88,7 +88,7 @@ class GameRoomE2ETest {
         pending.setName("Hidden Room");
         pending.setCreatedByUserId("some-player");
         pending.setStatus(GameStatus.PENDING);
-        pending.setGameId("keezen");
+        pending.setGameId("tock");
         roomStore.rooms.add(pending);
 
         openLobbyAs(UUID.randomUUID().toString());
@@ -373,7 +373,7 @@ class GameRoomE2ETest {
         room.setName(name);
         room.setCreatedByUserId(creatorId);
         room.setStatus(GameStatus.WAITING);
-        room.setGameId("keezen");
+        room.setGameId("tock");
         room.setMinPlayers(2);
         room.setMaxPlayers(8);
         return room;

@@ -3,7 +3,7 @@ package ADG.services.logs;
 /**
  * A single log line for the admin page.
  *
- * @param app         app id it belongs to (gameroom / keezen / qwixx)
+ * @param app         app id it belongs to (gameroom / tock / qwixx)
  * @param level       ERROR | WARN | INFO
  * @param epochMillis timestamp for sorting and "x ago" rendering
  * @param time        ISO-8601 timestamp (display fallback)

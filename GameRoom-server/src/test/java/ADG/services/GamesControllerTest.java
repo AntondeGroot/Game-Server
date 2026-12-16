@@ -78,12 +78,12 @@ class GamesControllerTest {
 
     @Test
     void getGamesNamesTheGamesInTheLanguageFromTheCookie() throws Exception {
-        when(gameCatalog.getAvailableGames("nl")).thenReturn(List.of(game("keezen", "Keezen", 2, 8, false)));
+        when(gameCatalog.getAvailableGames("nl")).thenReturn(List.of(game("tock", "Tock", 2, 8, false)));
 
         mockMvc.perform(get("/games").cookie(new Cookie("language", "nl")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
-                .andExpect(jsonPath("$[0].id").value("keezen"));
+                .andExpect(jsonPath("$[0].id").value("tock"));
     }
 
     @Test
@@ -105,9 +105,9 @@ class GamesControllerTest {
         rounds.setDefaultValue("3");
         rounds.setMinValue(1);
         rounds.setMaxValue(10);
-        when(gameCatalog.optionsFor("keezen", "en", false)).thenReturn(Optional.of(List.of(rounds)));
+        when(gameCatalog.optionsFor("tock", "en", false)).thenReturn(Optional.of(List.of(rounds)));
 
-        mockMvc.perform(get("/games/keezen/options"))
+        mockMvc.perform(get("/games/tock/options"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].key").value("rounds"))
@@ -134,11 +134,11 @@ class GamesControllerTest {
         GameOption birthdayMode = new GameOption();
         birthdayMode.setKey("birthdayMode");
         birthdayMode.setType("boolean");
-        when(gameCatalog.optionsFor("keezen", "en", true)).thenReturn(Optional.of(List.of(birthdayMode)));
+        when(gameCatalog.optionsFor("tock", "en", true)).thenReturn(Optional.of(List.of(birthdayMode)));
         // admin:test matches the BCrypt hash in test/resources/application.yaml.
         String adminAuth = "Basic " + Base64.getEncoder().encodeToString("admin:test".getBytes());
 
-        mockMvc.perform(get("/games/keezen/options").header("Authorization", adminAuth))
+        mockMvc.perform(get("/games/tock/options").header("Authorization", adminAuth))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].key").value("birthdayMode"));
     }
@@ -149,9 +149,9 @@ class GamesControllerTest {
         rounds.setKey("rounds");
         rounds.setLabel("Rondes");
         rounds.setType("number");
-        when(gameCatalog.optionsFor("keezen", "nl", false)).thenReturn(Optional.of(List.of(rounds)));
+        when(gameCatalog.optionsFor("tock", "nl", false)).thenReturn(Optional.of(List.of(rounds)));
 
-        mockMvc.perform(get("/games/keezen/options").cookie(new Cookie("language", "nl")))
+        mockMvc.perform(get("/games/tock/options").cookie(new Cookie("language", "nl")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$[0].label").value("Rondes"));
     }

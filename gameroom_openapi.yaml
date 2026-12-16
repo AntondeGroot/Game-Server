@@ -235,7 +235,7 @@ paths:
       summary: Leave a room
       description: |
         `{playerId}` must be the caller. Not allowed while the room is playing. When the host
-        leaves, the next player becomes host. Keezen and Qwixx call this path.
+        leaves, the next player becomes host. Tock and Qwixx call this path.
       operationId: leaveRoom
       tags: [players]
       responses:

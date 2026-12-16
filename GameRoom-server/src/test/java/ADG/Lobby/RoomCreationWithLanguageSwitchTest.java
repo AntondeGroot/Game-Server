@@ -31,7 +31,7 @@ class RoomCreationWithLanguageSwitchTest {
         testRoom = new Room();
         testRoom.setId("room-123");
         testRoom.setName("Test Game Room");
-        testRoom.setGameId("keezen");
+        testRoom.setGameId("tock");
         testRoom.setMinPlayers(2);
         testRoom.setMaxPlayers(8);
         testRoom.setGameBaseUrl("http://localhost:4200");
@@ -47,7 +47,7 @@ class RoomCreationWithLanguageSwitchTest {
         assertNotNull(testRoom);
         assertEquals("room-123", testRoom.getId());
         assertEquals("Test Game Room", testRoom.getName());
-        assertEquals("keezen", testRoom.getGameId());
+        assertEquals("tock", testRoom.getGameId());
         assertEquals(GameStatus.PENDING, testRoom.getStatus());
     }
 
@@ -227,7 +227,7 @@ class RoomCreationWithLanguageSwitchTest {
         // Room should still be valid
         assertNotNull(testRoom.getId());
         assertNotNull(testRoom.getName());
-        assertEquals("keezen", testRoom.getGameId());
+        assertEquals("tock", testRoom.getGameId());
         assertEquals("player-1", testRoom.getCreatedByUserId());
         assertEquals(2, testRoom.getNrOfPlayers());
         assertEquals(4, testRoom.getMaxPlayers());
