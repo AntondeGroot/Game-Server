@@ -1,7 +1,9 @@
 #!/bin/bash
 set -e
 
-# Usage: ./setup-pi.sh [target]   (default: my-pi, falling back to my-pi-ext)
+# Usage: [RUNTIME=jvm|native] ./setup-pi.sh [target]   (default: my-pi, falling back to my-pi-ext)
+#   RUNTIME   how the games on this Pi run, without asking (see choose-runtime.sh)
+
 if [ -n "$1" ]; then
   TARGET="$1"
 elif ssh -o ConnectTimeout=3 -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectionAttempts=1 my-pi true 2>/dev/null; then
@@ -41,6 +43,9 @@ fi
 
 echo "📁 Creating directory..."
 $SSH "sudo mkdir -p /opt/gameroom"
+
+echo "🧠 Choosing how the games run..."
+"$(dirname "$0")/choose-runtime.sh" "$TARGET"
 
 echo "🧹 Capping journald disk usage..."
 # The journal is shared by every service on the Pi; without a cap it grew to ~2.8 GB.

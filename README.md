@@ -71,6 +71,7 @@ Run the setup script:
 
 This will:
 
+- Ask how the games should run (`choose-runtime.sh`, also runnable on its own to change the answer): **Standard** is quick to build but needs a Pi with 2 GB of RAM or more; **Low memory** fits every game on a Pi with 1 GB, but each deploy takes several minutes longer. The answer goes in `/opt/gameroom/runtime` as `jvm` or `native`. `RUNTIME=jvm` or `RUNTIME=native` answers without asking
 - Install and configure nginx
 - Install the shared Tomcat on `127.0.0.1:8090` (`setup-tomcat.sh`, also runnable on its own; version 11 by default, `TOMCAT_VERSION=<N>` picks another). Games that ship as a WAR deploy `<name>.war` into `/var/lib/tomcat<N>/webapps` and are served at `/<name>`
 - Install cloudflared and start it as a service
@@ -168,6 +169,21 @@ GameRoom can't read, or one without an `id` and `baseUrl`, is skipped with a war
 `games.yaml` entry with the same `id`.
 
 The GameRoom uses `baseUrl` as the root for all API calls to your server. `healthUrl` is polled with a HEAD request to decide whether to show the game in the lobby — typically the nginx path on the Pi. On the Pi, `baseUrl` should point at the game on the Pi itself, such as the shared Tomcat on port 8090 (nginx / Cloudflare handles external exposure).
+
+### Java or native
+
+`/opt/gameroom/runtime` on the Pi holds one word, `jvm` or `native`, which `setup-pi.sh` writes for the
+whole Pi. A game's deploy reads it and installs the matching build:
+
+```bash
+RUNTIME=$($SSH "cat /opt/gameroom/runtime 2>/dev/null || echo jvm")
+```
+
+- `jvm`: the regular build, such as a WAR in the shared Tomcat.
+- `native`: a native image, which needs far less memory than a JVM, so the games fit on a Pi with
+  1 GB of RAM. Build it on the laptop, never on the Pi: building one takes about 3.4 GB of RAM.
+
+A missing file means `jvm`.
 
 ---
 
@@ -363,6 +379,7 @@ Messages are encrypted with the room ID as the cipher key (see `ChatCipher`). Th
 | Redirect params            | Read `?sessionid=`, `?playerid=`, `?locale=` on load     |
 | Profile pictures           | Fetch from `GET <gameroom>/profile-pic/{index}`          |
 | Registration               | Write `/opt/gameroom/games.d/<id>.yaml`                  |
+| Java or native             | Deploy the build `/opt/gameroom/runtime` names           |
 
 </details>
 
