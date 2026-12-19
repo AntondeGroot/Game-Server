@@ -39,7 +39,9 @@ describe('Lobby', () => {
       room({ id: 'b', name: 'Attic' }),
     ]);
 
-    const names = [...page.querySelectorAll('li')].map((li) => li.textContent?.trim());
+    const names = [...page.querySelectorAll('.room-cell-name')].map((cell) =>
+      cell.textContent?.trim(),
+    );
     expect(names).toEqual(['Kitchen', 'Attic']);
   });
 
@@ -47,5 +49,45 @@ describe('Lobby', () => {
     const page = await renderLobby([]);
 
     expect(page.textContent).toContain('No rooms yet');
+  });
+
+  it('shows how many of the seats in a room are taken', async () => {
+    const page = await renderLobby([room({ playerCount: 2, maxPlayers: 6 })]);
+
+    const players = page.querySelector('.room-cell-players');
+    expect(players?.textContent?.trim()).toBe('2 / 6');
+  });
+
+  it('shows the status of each room in words', async () => {
+    const page = await renderLobby([
+      room({ id: 'a', status: 'WAITING' }),
+      room({ id: 'b', status: 'FULL' }),
+      room({ id: 'c', status: 'PLAYING' }),
+    ]);
+
+    const statuses = [...page.querySelectorAll('.room-cell-status')].map((cell) =>
+      cell.textContent?.trim(),
+    );
+    expect(statuses).toEqual(['Waiting...', 'Full', 'Playing']);
+  });
+
+  it('marks a room that needs a password with a key before its status', async () => {
+    const page = await renderLobby([room({ status: 'WAITING', hasPassword: true })]);
+
+    const status = page.querySelector('.room-cell-status');
+    expect(status?.textContent?.trim()).toBe('🔑 Waiting...');
+  });
+
+  it('gives each status its own class, which sets its colour', async () => {
+    const page = await renderLobby([
+      room({ id: 'a', status: 'WAITING' }),
+      room({ id: 'b', status: 'FULL' }),
+      room({ id: 'c', status: 'PLAYING' }),
+    ]);
+
+    const classes = [...page.querySelectorAll('.room-cell-status')].map((cell) =>
+      [...cell.classList].filter((name) => name.startsWith('status-')),
+    );
+    expect(classes).toEqual([['status-waiting'], ['status-full'], ['status-playing']]);
   });
 });
