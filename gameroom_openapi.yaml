@@ -446,8 +446,11 @@ paths:
     get:
       summary: Follow the lobby
       description: |
-        Server-sent events. Each `message` event carries the full list of lobby rooms as JSON;
+        Server-sent events. Each `rooms` event carries the full list of lobby rooms as JSON;
         the first one is sent straight away. Comment lines (`: ping`) keep the connection open.
+
+        Until the GWT client is gone, each `rooms` event is preceded by an unnamed `message`
+        event in GWT's own format. Other clients must ignore it.
       operationId: streamLobby
       tags: [rooms]
       # Code generators skip x-internal operations: a generated method cannot return a stream
@@ -460,7 +463,7 @@ paths:
             text/event-stream:
               schema:
                 type: string
-                description: The `data` line of each `message` event holds this JSON
+                description: The `data` line of each `rooms` event holds this JSON
                 contentMediaType: application/json
                 contentSchema:
                   type: array

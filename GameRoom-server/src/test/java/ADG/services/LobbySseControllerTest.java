@@ -4,6 +4,8 @@ import ADG.Lobby.GameStatus;
 import ADG.Lobby.Room;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.skyscreamer.jsonassert.JSONAssert;
+import org.skyscreamer.jsonassert.JSONCompareMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -81,14 +83,35 @@ class LobbySseControllerTest {
         conn.disconnect();
     }
 
+    // ── rooms event: what the API spec promises ──────────────────────────────
+
+    @Test
+    void initialRoomsEventCarriesSummariesWithoutThePassword() throws Exception {
+        Room room = buildRoom("Kitchen", GameStatus.WAITING);
+        room.setId("room-1");
+        room.setMaxPlayers(4);
+        room.addPlayer("creator-1");
+        room.setRoomPassword("SECRET");
+        roomStore.rooms.add(room);
+
+        HttpURLConnection conn = openSse("/lobby/stream");
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
+            // Strict: an extra field, such as the password or the player ids, fails too.
+            JSONAssert.assertEquals("""
+                    [{"id": "room-1", "name": "Kitchen", "status": "WAITING", "playerCount": 1,
+                      "maxPlayers": 4, "hasPassword": true, "gameId": "tock"}]
+                    """, nextRoomsEvent(reader), JSONCompareMode.STRICT);
+        }
+        conn.disconnect();
+    }
+
     // ── push update ──────────────────────────────────────────────────────────
 
     @Test
     void emitSendsUpdatesToSubscribers() throws Exception {
         HttpURLConnection conn = openSse("/lobby/stream");
-        // consume initial event (data line + empty separator)
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
-            reader.readLine(); // data:[]
+            nextRoomsEvent(reader); // the last of the two initial events
             reader.readLine(); // empty line
 
             Room newRoom = buildRoom("New Room", GameStatus.WAITING);
@@ -96,6 +119,25 @@ class LobbySseControllerTest {
 
             String dataLine = reader.readLine();
             assertThat(dataLine).contains("New Room");
+        }
+        conn.disconnect();
+    }
+
+    @Test
+    void emitSendsSummariesToSubscribers() throws Exception {
+        HttpURLConnection conn = openSse("/lobby/stream");
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
+            assertThat(nextRoomsEvent(reader)).isEqualTo("[]");
+
+            Room newRoom = buildRoom("New Room", GameStatus.WAITING);
+            newRoom.setId("room-2");
+            newRoom.setMaxPlayers(4);
+            lobbySseRegistry.emit(List.of(newRoom));
+
+            JSONAssert.assertEquals("""
+                    [{"id": "room-2", "name": "New Room", "status": "WAITING", "playerCount": 0,
+                      "maxPlayers": 4, "hasPassword": false, "gameId": "tock"}]
+                    """, nextRoomsEvent(reader), JSONCompareMode.STRICT);
         }
         conn.disconnect();
     }
@@ -116,6 +158,16 @@ class LobbySseControllerTest {
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
             return reader.readLine();
         }
+    }
+
+    /** Skips to the next {@code rooms} event and returns its JSON. */
+    private String nextRoomsEvent(BufferedReader reader) throws Exception {
+        String line = reader.readLine();
+        while (!"event:rooms".equals(line)) {
+            assertThat(line).as("the stream ended without a rooms event").isNotNull();
+            line = reader.readLine();
+        }
+        return reader.readLine().substring("data:".length());
     }
 
     private Room buildRoom(String name, GameStatus status) {

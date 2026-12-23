@@ -31,7 +31,7 @@ class LobbySseController {
 
         SseEmitter emitter = registry.subscribe();
         try {
-            emitter.send(SseEmitter.event().data(visible, MediaType.APPLICATION_JSON));
+            registry.send(emitter, visible);
         } catch (Exception e) {
             emitter.completeWithError(e);
         }
