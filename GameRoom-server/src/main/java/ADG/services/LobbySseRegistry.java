@@ -6,6 +6,7 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -28,12 +29,22 @@ public class LobbySseRegistry {
         List<SseEmitter> dead = new ArrayList<>();
         for (SseEmitter emitter : emitters) {
             try {
-                emitter.send(SseEmitter.event().data(rooms, MediaType.APPLICATION_JSON));
+                send(emitter, rooms);
             } catch (Exception e) {
                 dead.add(emitter);
             }
         }
         emitters.removeAll(dead);
+    }
+
+    /**
+     * Sends the lobby twice: the unnamed event holds the full rooms GWT reads, the {@code rooms}
+     * event holds the summaries the API spec describes. The unnamed one goes when GWT does.
+     */
+    void send(SseEmitter emitter, List<Room> rooms) throws IOException {
+        emitter.send(SseEmitter.event().data(rooms, MediaType.APPLICATION_JSON));
+        emitter.send(SseEmitter.event().name("rooms")
+                .data(rooms.stream().map(RoomDtos::summary).toList(), MediaType.APPLICATION_JSON));
     }
 
     @Scheduled(fixedDelay = 30_000)
