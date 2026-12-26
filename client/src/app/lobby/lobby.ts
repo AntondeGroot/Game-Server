@@ -10,7 +10,7 @@ import { RoomStatus } from '../../generated/model/models';
 })
 export class Lobby {
   private readonly roomsService = inject(LobbyRoomsService);
-  readonly rooms = toSignal(this.roomsService.rooms(), { initialValue: [] });
+  readonly rooms = toSignal(this.roomsService.rooms());
   readonly statusTexts: Record<RoomStatus, string> = {
     WAITING: 'Waiting...',
     FULL: 'Full',

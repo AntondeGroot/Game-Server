@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { of } from 'rxjs';
+import { NEVER, Observable, of } from 'rxjs';
 import { RoomSummary } from '../../generated/model/models';
 import { Lobby } from './lobby';
 import { LobbyRoomsService } from './lobby-rooms.service';
@@ -18,9 +18,14 @@ function room(overrides: Partial<RoomSummary> = {}): RoomSummary {
 }
 
 /** Renders the lobby with a fake service that answers with these rooms. */
-async function renderLobby(rooms: RoomSummary[]): Promise<HTMLElement> {
+function renderLobby(rooms: RoomSummary[]): Promise<HTMLElement> {
+  return renderLobbyWith(of(rooms));
+}
+
+/** Renders the lobby with a fake service that returns this stream of rooms. */
+async function renderLobbyWith(rooms: Observable<RoomSummary[]>): Promise<HTMLElement> {
   const fakeRooms: Pick<LobbyRoomsService, 'rooms'> = {
-    rooms: () => of(rooms),
+    rooms: () => rooms,
   };
   await TestBed.configureTestingModule({
     imports: [Lobby],
@@ -49,6 +54,13 @@ describe('Lobby', () => {
     const page = await renderLobby([]);
 
     expect(page.textContent).toContain('No rooms yet');
+  });
+
+  it('says it is loading until the first rooms arrive', async () => {
+    const page = await renderLobbyWith(NEVER);
+
+    expect(page.textContent).toContain('Loading rooms…');
+    expect(page.textContent).not.toContain('No rooms yet');
   });
 
   it('shows how many of the seats in a room are taken', async () => {
