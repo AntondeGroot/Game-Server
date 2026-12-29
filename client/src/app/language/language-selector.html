@@ -1,0 +1,14 @@
+<label>
+  🌐
+  <select
+    class="language-selector"
+    [attr.aria-label]="'language' | translate"
+    (change)="choose($event)"
+  >
+    @for (language of languages; track language.code) {
+      <option [value]="language.code" [selected]="language.code === current()">
+        {{ language.name }}
+      </option>
+    }
+  </select>
+</label>

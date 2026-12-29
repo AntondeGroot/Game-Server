@@ -4,5 +4,6 @@
   "loadingRooms": "Räume werden geladen…",
   "statusWaiting": "Warten...",
   "statusFull": "Voll",
-  "statusPlaying": "Spielt"
+  "statusPlaying": "Spielt",
+  "language": "Sprache"
 }

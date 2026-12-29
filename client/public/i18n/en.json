@@ -4,5 +4,6 @@
   "loadingRooms": "Loading rooms…",
   "statusWaiting": "Waiting...",
   "statusFull": "Full",
-  "statusPlaying": "Playing"
+  "statusPlaying": "Playing",
+  "language": "Language"
 }
