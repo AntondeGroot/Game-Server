@@ -1,5 +1,5 @@
 <main class="lobby">
-  <h1>Game Lobby</h1>
+  <h1>{{ 'gameLobby' | translate }}</h1>
   <ul class="room-list">
     @if (rooms(); as roomList) {
       @for (room of roomList; track room.id) {
@@ -8,14 +8,14 @@
           <div class="room-cell-game">{{ gameName(room.gameId) }}</div>
           <div class="room-cell-players">{{ room.playerCount }} / {{ room.maxPlayers }}</div>
           <div class="room-cell-status" [class]="'status-' + room.status.toLowerCase()">
-            {{ room.hasPassword ? '🔑 ' : '' }}{{ statusTexts[room.status] }}
+            {{ room.hasPassword ? '🔑 ' : '' }}{{ statusKeys[room.status] | translate }}
           </div>
         </li>
       } @empty {
-        <li>No rooms yet</li>
+        <li>{{ 'noRoomsTitle' | translate }}</li>
       }
     } @else {
-      <li>Loading rooms…</li>
+      <li>{{ 'loadingRooms' | translate }}</li>
     }
   </ul>
 </main>

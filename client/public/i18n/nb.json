@@ -1,0 +1,8 @@
+{
+  "gameLobby": "Spilllobby",
+  "noRoomsTitle": "Ingen rom ennå",
+  "loadingRooms": "Laster rom…",
+  "statusWaiting": "Venter...",
+  "statusFull": "Fullt",
+  "statusPlaying": "Spiller"
+}

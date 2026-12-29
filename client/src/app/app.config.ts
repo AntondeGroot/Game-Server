@@ -3,6 +3,8 @@ import { provideRouter } from '@angular/router';
 import { routes } from './app.routes';
 import { provideApi } from '../generated';
 import { provideHttpClient } from '@angular/common/http';
+import { provideTranslateService } from '@ngx-translate/core';
+import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -10,5 +12,10 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes),
     provideApi(''),
     provideHttpClient(),
+    provideTranslateService({
+      loader: provideTranslateHttpLoader({ prefix: './i18n/', suffix: '.json' }),
+      lang: 'en',
+      fallbackLang: 'en',
+    }),
   ],
 };

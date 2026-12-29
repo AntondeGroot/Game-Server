@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { TranslatePipe } from '@ngx-translate/core';
 import { LobbyGamesService } from './lobby-games.service';
 import { LobbyRoomsService } from './lobby-rooms.service';
 import { RoomStatus } from '../../generated/model/models';
 
 @Component({
-  imports: [],
+  imports: [TranslatePipe],
   selector: 'app-lobby',
   templateUrl: './lobby.html',
 })
@@ -14,10 +15,11 @@ export class Lobby {
   private readonly gamesService = inject(LobbyGamesService);
   readonly rooms = toSignal(this.roomsService.rooms());
   private readonly games = toSignal(this.gamesService.games(), { initialValue: [] });
-  readonly statusTexts: Record<RoomStatus, string> = {
-    WAITING: 'Waiting...',
-    FULL: 'Full',
-    PLAYING: 'Playing',
+  /** The translation key of each status. */
+  readonly statusKeys: Record<RoomStatus, string> = {
+    WAITING: 'statusWaiting',
+    FULL: 'statusFull',
+    PLAYING: 'statusPlaying',
   };
 
   /** The game's name, or its id when the game isn't listed (offline, or not fetched). */

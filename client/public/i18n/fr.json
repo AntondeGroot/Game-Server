@@ -1,0 +1,8 @@
+{
+  "gameLobby": "Salle de jeu",
+  "noRoomsTitle": "Aucune salle pour l'instant",
+  "loadingRooms": "Chargement des salles…",
+  "statusWaiting": "En attente...",
+  "statusFull": "Complet",
+  "statusPlaying": "En cours"
+}
