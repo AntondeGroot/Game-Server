@@ -32,6 +32,12 @@ public final class ClientCookies {
         return language == null || language.isBlank() ? DEFAULT_LANGUAGE : language.toLowerCase();
     }
 
+    /** Whether the visitor already has a language, chosen or given. */
+    static boolean hasLanguage(HttpServletRequest request) {
+        String language = value(request, LANGUAGE);
+        return language != null && !language.isBlank();
+    }
+
     /**
      * A cookie for the whole site that lasts 400 days, Secure when the request came over https.
      * Not HttpOnly: the GWT client reads these cookies.

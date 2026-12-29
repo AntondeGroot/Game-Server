@@ -17,6 +17,9 @@ spring:
       - "classpath:sprite-sheets.yaml"
       - "optional:file:/opt/gameroom/sprite-sheets.yaml"
       - "optional:file:/opt/gameroom/secrets.yaml"
+      # This server's own choices. gameroom.default-language is the language new visitors start
+      # in: de, en (the default), fr, it, nb or nl.
+      - "optional:file:/opt/gameroom/gameroom.yaml"
 
   devtools:
     restart:
