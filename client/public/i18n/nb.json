@@ -4,5 +4,6 @@
   "loadingRooms": "Laster rom…",
   "statusWaiting": "Venter...",
   "statusFull": "Fullt",
-  "statusPlaying": "Spiller"
+  "statusPlaying": "Spiller",
+  "language": "Språk"
 }

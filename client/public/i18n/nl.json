@@ -4,5 +4,6 @@
   "loadingRooms": "Kamers laden…",
   "statusWaiting": "Wachten...",
   "statusFull": "Vol",
-  "statusPlaying": "Speelt"
+  "statusPlaying": "Speelt",
+  "language": "Taal"
 }

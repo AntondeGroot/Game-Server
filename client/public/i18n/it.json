@@ -4,5 +4,6 @@
   "loadingRooms": "Caricamento delle stanze…",
   "statusWaiting": "In attesa...",
   "statusFull": "Completo",
-  "statusPlaying": "In gioco"
+  "statusPlaying": "In gioco",
+  "language": "Lingua"
 }
