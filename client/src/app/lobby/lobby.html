@@ -5,6 +5,7 @@
       @for (room of roomList; track room.id) {
         <li>
           <div class="room-cell-name">{{ room.name }}</div>
+          <div class="room-cell-game">{{ gameName(room.gameId) }}</div>
           <div class="room-cell-players">{{ room.playerCount }} / {{ room.maxPlayers }}</div>
           <div class="room-cell-status" [class]="'status-' + room.status.toLowerCase()">
             {{ room.hasPassword ? '🔑 ' : '' }}{{ statusTexts[room.status] }}
