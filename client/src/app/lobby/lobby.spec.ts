@@ -1,6 +1,7 @@
 import { TestBed } from '@angular/core/testing';
-import { NEVER, Observable, of } from 'rxjs';
-import { RoomSummary } from '../../generated/model/models';
+import { NEVER, Observable, of, throwError } from 'rxjs';
+import { GamesService } from '../../generated/api/api';
+import { Game, RoomSummary } from '../../generated/model/models';
 import { Lobby } from './lobby';
 import { LobbyRoomsService } from './lobby-rooms.service';
 
@@ -17,19 +18,31 @@ function room(overrides: Partial<RoomSummary> = {}): RoomSummary {
   };
 }
 
+/** The games the fake games API lists. */
+const GAMES: Game[] = [
+  { id: 'keezen', name: 'Keezen', minPlayers: 2, maxPlayers: 8, embeddedSettings: false },
+  { id: 'qwixx', name: 'Qwixx', minPlayers: 1, maxPlayers: 6, embeddedSettings: true },
+];
+
 /** Renders the lobby with a fake service that answers with these rooms. */
 function renderLobby(rooms: RoomSummary[]): Promise<HTMLElement> {
   return renderLobbyWith(of(rooms));
 }
 
-/** Renders the lobby with a fake service that returns this stream of rooms. */
-async function renderLobbyWith(rooms: Observable<RoomSummary[]>): Promise<HTMLElement> {
+/** Renders the lobby with fake services that return this stream of rooms and these games. */
+async function renderLobbyWith(
+  rooms: Observable<RoomSummary[]>,
+  games: Observable<Game[]> = of(GAMES),
+): Promise<HTMLElement> {
   const fakeRooms: Pick<LobbyRoomsService, 'rooms'> = {
     rooms: () => rooms,
   };
   await TestBed.configureTestingModule({
     imports: [Lobby],
-    providers: [{ provide: LobbyRoomsService, useValue: fakeRooms }],
+    providers: [
+      { provide: LobbyRoomsService, useValue: fakeRooms },
+      { provide: GamesService, useValue: { getGames: () => games } },
+    ],
   }).compileComponents();
 
   const fixture = TestBed.createComponent(Lobby);
@@ -101,5 +114,33 @@ describe('Lobby', () => {
       [...cell.classList].filter((name) => name.startsWith('status-')),
     );
     expect(classes).toEqual([['status-waiting'], ['status-full'], ['status-playing']]);
+  });
+
+  it('shows the name of the game each room plays', async () => {
+    const page = await renderLobby([
+      room({ id: 'a', gameId: 'qwixx' }),
+      room({ id: 'b', gameId: 'keezen' }),
+    ]);
+
+    const games = [...page.querySelectorAll('.room-cell-game')].map((cell) =>
+      cell.textContent?.trim(),
+    );
+    expect(games).toEqual(['Qwixx', 'Keezen']);
+  });
+
+  it('still lists the rooms when the games cannot be fetched', async () => {
+    const failing = throwError(() => new Error('GET /games failed'));
+
+    const page = await renderLobbyWith(of([room({ name: 'Kitchen' })]), failing);
+
+    const name = page.querySelector('.room-cell-name');
+    expect(name?.textContent?.trim()).toBe('Kitchen');
+  });
+
+  it('shows the id of a game that is not in the list, such as one that is offline', async () => {
+    const page = await renderLobby([room({ gameId: 'chess' })]);
+
+    const game = page.querySelector('.room-cell-game');
+    expect(game?.textContent?.trim()).toBe('chess');
   });
 });
