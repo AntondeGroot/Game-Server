@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
+import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { NEVER, Observable, of, throwError } from 'rxjs';
 import { GamesService } from '../../generated/api/api';
 import { Game, RoomSummary } from '../../generated/model/models';
+import en from '../../../public/i18n/en.json';
+import nl from '../../../public/i18n/nl.json';
 import { Lobby } from './lobby';
 import { LobbyRoomsService } from './lobby-rooms.service';
 
@@ -24,15 +27,26 @@ const GAMES: Game[] = [
   { id: 'qwixx', name: 'Qwixx', minPlayers: 1, maxPlayers: 6, embeddedSettings: true },
 ];
 
+/** The app's own translation files, so a missing key fails a test. */
+const TRANSLATIONS = { en, nl };
+type Language = keyof typeof TRANSLATIONS;
+
+function useLanguage(language: Language): void {
+  const translate = TestBed.inject(TranslateService);
+  translate.setTranslation(language, TRANSLATIONS[language]);
+  translate.use(language);
+}
+
 /** Renders the lobby with a fake service that answers with these rooms. */
-function renderLobby(rooms: RoomSummary[]): Promise<HTMLElement> {
-  return renderLobbyWith(of(rooms));
+function renderLobby(rooms: RoomSummary[], language: Language = 'en'): Promise<HTMLElement> {
+  return renderLobbyWith(of(rooms), of(GAMES), language);
 }
 
 /** Renders the lobby with fake services that return this stream of rooms and these games. */
 async function renderLobbyWith(
   rooms: Observable<RoomSummary[]>,
   games: Observable<Game[]> = of(GAMES),
+  language: Language = 'en',
 ): Promise<HTMLElement> {
   const fakeRooms: Pick<LobbyRoomsService, 'rooms'> = {
     rooms: () => rooms,
@@ -42,8 +56,10 @@ async function renderLobbyWith(
     providers: [
       { provide: LobbyRoomsService, useValue: fakeRooms },
       { provide: GamesService, useValue: { getGames: () => games } },
+      provideTranslateService(),
     ],
   }).compileComponents();
+  useLanguage(language);
 
   const fixture = TestBed.createComponent(Lobby);
   await fixture.whenStable();
@@ -142,5 +158,22 @@ describe('Lobby', () => {
 
     const game = page.querySelector('.room-cell-game');
     expect(game?.textContent?.trim()).toBe('chess');
+  });
+
+  it('shows its texts in the chosen language', async () => {
+    const page = await renderLobby(
+      [
+        room({ id: 'a', status: 'WAITING' }),
+        room({ id: 'b', status: 'FULL' }),
+        room({ id: 'c', status: 'PLAYING' }),
+      ],
+      'nl',
+    );
+
+    const statuses = [...page.querySelectorAll('.room-cell-status')].map((cell) =>
+      cell.textContent?.trim(),
+    );
+    expect(page.querySelector('h1')?.textContent).toBe('Spellobby');
+    expect(statuses).toEqual(['Wachten...', 'Vol', 'Speelt']);
   });
 });
