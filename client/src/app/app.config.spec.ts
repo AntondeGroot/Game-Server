@@ -20,6 +20,7 @@ function startApp(): { translate: TranslateService; server: HttpTestingControlle
 describe('appConfig', () => {
   afterEach(() => {
     document.cookie = 'language=; path=/; max-age=0';
+    document.cookie = 'playerid=; path=/; max-age=0';
   });
 
   it('uses the language in the language cookie', () => {
@@ -54,5 +55,33 @@ describe('appConfig', () => {
     await startup.donePromise;
 
     expect(startup.done).toBe(true);
+  });
+
+  it('gives a new player an id', () => {
+    expect(document.cookie).not.toContain('playerid=');
+
+    startApp();
+
+    // A random UUID, such as 3f2b8c1e-9d4a-4e6b-a1c7-5d0e9f8b2a64
+    expect(document.cookie).toMatch(
+      /playerid=[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/,
+    );
+  });
+
+  it('lets a returning player keep their id', () => {
+    const id = '3f2b8c1e-9d4a-4e6b-a1c7-5d0e9f8b2a64';
+    document.cookie = `playerid=${id}; path=/`;
+
+    startApp();
+
+    expect(document.cookie).toBe(`playerid=${id}`);
+  });
+
+  it('replaces a player id that is not a UUID', () => {
+    document.cookie = 'playerid=broken; path=/';
+
+    startApp();
+
+    expect(document.cookie).toMatch(/^playerid=[0-9a-f-]{36}$/);
   });
 });

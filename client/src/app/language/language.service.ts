@@ -1,6 +1,7 @@
 import { inject, Service } from '@angular/core';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
+import { readCookie, saveCookie } from '../cookies/cookie.util';
 
 const LANGUAGES = [
   { code: 'de', name: 'Deutsch' },
@@ -11,7 +12,6 @@ const LANGUAGES = [
   { code: 'it', name: 'Italiano' },
 ];
 const DEFAULT_LANGUAGE = 'en';
-const COOKIE_SECONDS = 400 * 24 * 60 * 60; // as long as browsers allow
 
 @Service()
 export class LanguageService {
@@ -30,14 +30,12 @@ export class LanguageService {
    * first: whoever reacts to the switch may ask the server for texts in that language.
    */
   choose(code: string): void {
-    const secure = location.protocol === 'https:' ? '; secure' : '';
-    document.cookie = `language=${code}; path=/; max-age=${COOKIE_SECONDS}${secure}`;
+    saveCookie('language', code);
     this.translate.use(code);
   }
 
   private cookieLanguage(): string {
-    const cookie = document.cookie.split('; ').find((entry) => entry.startsWith('language='));
-    const language = cookie?.slice('language='.length);
+    const language = readCookie('language');
     return LANGUAGES.find((known) => known.code === language)?.code ?? DEFAULT_LANGUAGE;
   }
 }
