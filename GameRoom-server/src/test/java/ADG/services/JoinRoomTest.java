@@ -40,10 +40,16 @@ class JoinRoomTest {
                         .cookie(HOST)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "Dragon's Den", "hostName": "Ann", "profileId": "3"}"""))
+                                {"name": "Dragon's Den"}"""))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         roomId = JsonPath.read(created, "$.id");
+        mockMvc.perform(put("/rooms/" + roomId + "/players/host-1")
+                        .cookie(HOST)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Ann", "profileId": "3"}"""))
+                .andExpect(status().isOk());
         mockMvc.perform(put("/rooms/" + roomId + "/password")
                         .cookie(HOST)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -185,7 +191,7 @@ class JoinRoomTest {
                         .cookie(new Cookie("playerid", "host-2"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "Goblin Cave", "hostName": "Dee", "profileId": "4"}"""))
+                                {"name": "Goblin Cave"}"""))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         String secondRoomId = JsonPath.read(created, "$.id");

@@ -39,7 +39,7 @@ class RoomSettingsAndPasswordTest {
                         .cookie(HOST)
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "Dragon's Den", "hostName": "Ann", "profileId": "3"}"""))
+                                {"name": "Dragon's Den"}"""))
                 .andExpect(status().isCreated())
                 .andReturn().getResponse().getContentAsString();
         roomId = JsonPath.read(created, "$.id");

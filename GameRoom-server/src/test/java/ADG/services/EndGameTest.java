@@ -60,10 +60,16 @@ class EndGameTest {
             .cookie(HOST)
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
-                {"name": "Dragon's Den", "hostName": "Ann", "profileId": "3"}"""))
+                {"name": "Dragon's Den"}"""))
         .andExpect(status().isCreated())
         .andReturn().getResponse().getContentAsString();
     roomId = JsonPath.read(created, "$.id");
+    mockMvc.perform(put("/rooms/" + roomId + "/players/host-1")
+            .cookie(HOST)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {"name": "Ann", "profileId": "3"}"""))
+        .andExpect(status().isOk());
     mockMvc.perform(put("/rooms/" + roomId + "/game")
             .cookie(HOST)
             .contentType(MediaType.APPLICATION_JSON)

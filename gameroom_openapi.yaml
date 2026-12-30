@@ -52,7 +52,9 @@ paths:
     post:
       summary: Create a room
       description: |
-        Creates the room with the caller as its host and first player, and shows it in the lobby.
+        Creates the room with the caller as its host and first player, and shows it in the lobby
+        straight away. The host then chooses a name and picture with joinRoom, and stays host
+        when others join or finish choosing first.
         The caller leaves any other room that is not playing.
       operationId: createRoom
       tags: [rooms]
@@ -234,8 +236,9 @@ paths:
     delete:
       summary: Leave a room
       description: |
-        `{playerId}` must be the caller. Not allowed while the room is playing. When the host
-        leaves, the next player becomes host. Tock and Qwixx call this path.
+        `{playerId}` must be the caller. When the host leaves, the next player becomes host; when
+        the last player leaves, the room is deleted. While the room is playing the player can
+        leave too, but the host and the room stay as they are. Tock and Qwixx call this path.
       operationId: leaveRoom
       tags: [players]
       responses:
@@ -245,8 +248,6 @@ paths:
           $ref: "#/components/responses/Forbidden"
         "404":
           $ref: "#/components/responses/NotFound"
-        "409":
-          $ref: "#/components/responses/Conflict"
 
   /rooms/{roomId}/game:
     parameters:
@@ -748,7 +749,8 @@ components:
 
     Player:
       type: object
-      required: [id, name, profileId]
+      description: The name and picture are left out while the player is still choosing them.
+      required: [id]
       properties:
         id:
           type: string
@@ -778,17 +780,11 @@ components:
 
     CreateRoomRequest:
       type: object
-      required: [name, hostName, profileId]
+      required: [name]
       properties:
         name:
           type: string
           minLength: 3
-        hostName:
-          type: string
-          minLength: 1
-          maxLength: 15
-        profileId:
-          type: string
         gameId:
           type: string
 

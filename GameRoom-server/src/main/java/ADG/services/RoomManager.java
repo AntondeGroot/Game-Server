@@ -60,9 +60,11 @@ public class RoomManager {
                 .orElseThrow(() -> roomNotFound(roomId));
     }
 
-    /** Opens a room with the caller as its host and first player, and shows it in the lobby. */
-    public synchronized Room openRoom(String name, String gameId, String hostId, String hostName, String profileId) {
-        RoomEntryRules.checkPlayerName(hostName);
+    /**
+     * Opens a room with the caller as its host and first player, and shows it in the lobby. The
+     * host chooses a name and picture afterwards, with {@link #joinRoom}.
+     */
+    public synchronized Room openRoom(String name, String gameId, String hostId) {
         // Not Room(name, creator): it gets its id from GWT JavaScript, which only runs in a browser.
         Room room = new Room();
         room.setId(UUID.randomUUID().toString());
@@ -70,8 +72,8 @@ public class RoomManager {
         room.setCreatedByUserId(hostId);
         room.setGameId(gameId);
         room.addPlayer(hostId);
-        room.addPlayerName(hostId, hostName);
-        room.addPlayerProfile(hostId, profileId);
+        checkName(name);
+        waitingRoomOf(hostId).ifPresent(other -> leaveRoom(other.getId(), hostId));
         addRoom(room, GameStatus.WAITING);
         if (room.getNrOfPlayers() >= room.getMaxPlayers()) {
             room.setStatus(GameStatus.FULL);
@@ -93,7 +95,7 @@ public class RoomManager {
         RoomEntryRules.checkPictureFree(room, seat.playerId(), seat.profileId());
         if (!room.getPlayerIds().contains(seat.playerId())) {
             RoomEntryRules.checkCanEnter(room, password, callerIsAdmin);
-            leaveOtherRoom(seat.playerId());
+            waitingRoomOf(seat.playerId()).ifPresent(other -> leaveRoom(other.getId(), seat.playerId()));
             room.addPlayer(seat.playerId());
             if (room.getNrOfPlayers() >= room.getMaxPlayers()) {
                 room.setStatus(GameStatus.FULL);
@@ -108,6 +110,9 @@ public class RoomManager {
 
     /** The GWT flow: the room stays out of the lobby until its host joins and publishes it. */
     public synchronized Room addPendingRoom(Room room) {
+        checkName(room.getName());
+        String hostId = room.getCreatedByUserId();
+        waitingRoomOf(hostId).ifPresent(other -> removePlayer(hostId, other.getId()));
         addRoom(room, GameStatus.PENDING);
         return room;
     }
@@ -116,9 +121,7 @@ public class RoomManager {
     public synchronized void deleteRoom(String roomId, String callerId, boolean callerIsAdmin) {
         if (callerIsAdmin) findRoom(roomId).orElseThrow(() -> roomNotFound(roomId));
         else hostedRoom(roomId, callerId);
-        roomStore.deleteRoom(roomId);
-        sseRegistry.emitClosed(roomId);
-        emitLobbyUpdate();
+        closeRoom(roomId);
     }
 
     /** Changes what the other players may do; only the host may. */
@@ -204,12 +207,36 @@ public class RoomManager {
         emitLobbyUpdate();
     }
 
+    /**
+     * The player leaves the room, also while it is playing. When it is not playing, the next
+     * player becomes host if the host leaves, and the last player to leave deletes the room.
+     */
+    public synchronized void leaveRoom(String roomId, String playerId) {
+        Room room = findRoom(roomId).orElseThrow(() -> roomNotFound(roomId));
+        // A room its GWT host is still setting up has no players yet; a stranger must not delete it.
+        if (!room.getPlayerIds().contains(playerId)) return;
+        if (room.getStatus() == GameStatus.PLAYING) {
+            room.removePlayer(playerId);
+            emitRoomUpdate(roomId);
+        } else if (room.getNrOfPlayers() == 1) {
+            closeRoom(roomId);
+        } else {
+            removePlayer(playerId, roomId);
+        }
+    }
+
     public void emitLobbyUpdate() {
         lobbySseRegistry.emit(lobbyRooms());
     }
 
     public void emitRoomUpdate(String roomId) {
         findRoom(roomId).ifPresent(r -> sseRegistry.emit(roomId, r));
+    }
+
+    private void closeRoom(String roomId) {
+        roomStore.deleteRoom(roomId);
+        sseRegistry.emitClosed(roomId);
+        emitLobbyUpdate();
     }
 
     /** The room, when the caller is its host. */
@@ -230,8 +257,6 @@ public class RoomManager {
     }
 
     private void addRoom(Room room, GameStatus status) {
-        checkName(room.getName());
-        leaveOtherRoom(room.getCreatedByUserId());
         gamesConfig.findById(room.getGameId()).ifPresent(game -> {
             room.setMinPlayers(game.getMinPlayers());
             room.setMaxPlayers(game.getMaxPlayers());
@@ -252,12 +277,14 @@ public class RoomManager {
         }
     }
 
-    /** A player is in one room at a time; a game in progress keeps its players. */
-    private void leaveOtherRoom(String playerId) {
-        roomStore.rooms.stream()
+    /**
+     * The room to leave when the player enters another: a player is in one room at a time, but a
+     * game in progress keeps its players.
+     */
+    private Optional<Room> waitingRoomOf(String playerId) {
+        return roomStore.rooms.stream()
                 .filter(r -> r.getPlayerIds().contains(playerId) && r.getStatus() != GameStatus.PLAYING)
-                .findFirst()
-                .ifPresent(r -> removePlayer(playerId, r.getId()));
+                .findFirst();
     }
 
     private static ResponseStatusException roomNotFound(String roomId) {

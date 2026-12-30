@@ -17,6 +17,7 @@ import static org.hamcrest.Matchers.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 /** Checks the rooms endpoints against gameroom_openapi.yaml: status codes and body shapes. */
@@ -33,12 +34,12 @@ class RoomsControllerTest {
     }
 
     @Test
-    void createRoomMakesTheCallerHostAndFirstPlayer() throws Exception {
+    void createRoomNeedsOnlyARoomNameAndShowsItInTheLobbyWithTheCallerAsHost() throws Exception {
         mockMvc.perform(post("/rooms")
                         .cookie(new Cookie("playerid", "host-1"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "Dragon's Den", "hostName": "Ann", "profileId": "3"}"""))
+                                {"name": "Dragon's Den"}"""))
                 .andExpect(status().isCreated())
                 .andExpect(header().string("Location", matchesPattern("/rooms/[0-9a-f-]{36}")))
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_JSON))
@@ -47,9 +48,50 @@ class RoomsControllerTest {
                 .andExpect(jsonPath("$.status", is("WAITING")))
                 .andExpect(jsonPath("$.players", hasSize(1)))
                 .andExpect(jsonPath("$.players[0].id", is("host-1")))
-                .andExpect(jsonPath("$.players[0].name", is("Ann")))
-                .andExpect(jsonPath("$.players[0].profileId", is("3")))
+                .andExpect(jsonPath("$.players[0].name").doesNotExist())
+                .andExpect(jsonPath("$.players[0].profileId").doesNotExist())
                 .andExpect(jsonPath("$.hasPassword", is(false)));
+
+        mockMvc.perform(get("/rooms"))
+                .andExpect(jsonPath("$", hasSize(1)))
+                .andExpect(jsonPath("$[0].name", is("Dragon's Den")))
+                .andExpect(jsonPath("$[0].playerCount", is(1)));
+    }
+
+    @Test
+    void theCreatorStaysHostWhenSomeoneElseJoinsAndChoosesANameFirst() throws Exception {
+        createRoom("host-1", "Dragon's Den").andExpect(status().isCreated());
+        String roomId = roomStore.rooms.get(0).getId();
+
+        chooseNameAndPicture(roomId, "guest-1", "Bob", "5")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.hostId", is("host-1")));
+
+        chooseNameAndPicture(roomId, "host-1", "Ann", "3")
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.hostId", is("host-1")))
+                .andExpect(jsonPath("$.players[*].name", contains("Ann", "Bob")));
+    }
+
+    @Test
+    void creatingAnotherRoomDeletesTheEmptyRoomTheHostLeavesBehind() throws Exception {
+        createRoom("host-1", "Dragon's Den").andExpect(status().isCreated());
+
+        createRoom("host-1", "Goblin Cave").andExpect(status().isCreated());
+
+        mockMvc.perform(get("/rooms"))
+                .andExpect(jsonPath("$[*].name", contains("Goblin Cave")));
+    }
+
+    @Test
+    void theHostKeepsTheirRoomWhenTheNameOfANewOneIsTaken() throws Exception {
+        createRoom("host-1", "Dragon's Den").andExpect(status().isCreated());
+        createRoom("host-2", "Goblin Cave").andExpect(status().isCreated());
+
+        createRoom("host-1", "Goblin Cave").andExpect(status().isConflict());
+
+        mockMvc.perform(get("/rooms"))
+                .andExpect(jsonPath("$[*].name", contains("Dragon's Den", "Goblin Cave")));
     }
 
     @Test
@@ -83,7 +125,7 @@ class RoomsControllerTest {
         mockMvc.perform(post("/rooms")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
-                                {"name": "Dragon's Den", "hostName": "Ann", "profileId": "3"}"""))
+                                {"name": "Dragon's Den"}"""))
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.detail", containsString("playerid")));
@@ -212,11 +254,20 @@ class RoomsControllerTest {
         roomStore.rooms.add(pending);
     }
 
+    private ResultActions chooseNameAndPicture(String roomId, String playerId, String name, String profileId)
+            throws Exception {
+        return mockMvc.perform(put("/rooms/" + roomId + "/players/" + playerId)
+                .cookie(new Cookie("playerid", playerId))
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("""
+                        {"name": "%s", "profileId": "%s"}""".formatted(name, profileId)));
+    }
+
     private ResultActions createRoom(String playerId, String name) throws Exception {
         return mockMvc.perform(post("/rooms")
                 .cookie(new Cookie("playerid", playerId))
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("""
-                        {"name": "%s", "hostName": "Ann", "profileId": "3"}""".formatted(name)));
+                        {"name": "%s"}""".formatted(name)));
     }
 }

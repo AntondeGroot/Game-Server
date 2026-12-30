@@ -12,7 +12,6 @@ import ADG.generated.model.SpriteSheetDto;
 import ADG.services.RoomManager.Seat;
 import jakarta.servlet.http.HttpServletRequest;
 import java.util.List;
-import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.Resource;
@@ -28,12 +27,6 @@ import org.springframework.web.server.ResponseStatusException;
  */
 @RestController
 public class PlayersController implements PlayersApi {
-
-    @Autowired
-    private RoomStore roomStore;
-
-    @Autowired
-    private RoomSseRegistry sseRegistry;
 
     @Autowired
     private SpriteSheetsConfig spriteSheets;
@@ -71,17 +64,7 @@ public class PlayersController implements PlayersApi {
             return ResponseEntity.status(403).build();
         }
 
-        Optional<Room> found = roomStore.rooms.stream()
-                .filter(r -> r.getId().equals(roomId))
-                .findFirst();
-
-        if (found.isEmpty()) return ResponseEntity.notFound().build();
-
-        Room room = found.get();
-        synchronized (room) {
-            room.removePlayer(playerId);
-        }
-        sseRegistry.emit(roomId, room);
+        rooms.leaveRoom(roomId, playerId);
         return ResponseEntity.noContent().build();
     }
 

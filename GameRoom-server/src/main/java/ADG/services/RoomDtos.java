@@ -32,9 +32,12 @@ final class RoomDtos {
                 .password(callerIsHost && room.hasPassword() ? room.getRoomPassword() : null);
     }
 
+    /** A player who is still choosing a name and picture has neither yet. */
     private static List<PlayerDto> players(Room room) {
         return room.getPlayerIds().stream()
-                .map(id -> new PlayerDto(id, room.getPlayerNames().get(id), room.getPlayerProfiles().get(id)))
+                .map(id -> new PlayerDto(id)
+                        .name(room.getPlayerNames().get(id))
+                        .profileId(room.getPlayerProfiles().get(id)))
                 .toList();
     }
 
