@@ -48,7 +48,7 @@ public class RoomsController implements RoomsApi {
         if (callerId == null) {
             throw new ResponseStatusException(BAD_REQUEST, "The playerid cookie is missing.");
         }
-        Room room = rooms.openRoom(body.getName(), body.getGameId(), callerId, body.getHostName(), body.getProfileId());
+        Room room = rooms.openRoom(body.getName(), body.getGameId(), callerId);
         return ResponseEntity.created(URI.create("/rooms/" + room.getId())).body(RoomDtos.detail(room, callerId));
     }
 

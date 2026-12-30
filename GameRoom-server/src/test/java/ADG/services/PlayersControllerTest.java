@@ -7,12 +7,20 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import java.util.UUID;
 
+import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.empty;
+import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.MOCK)
@@ -21,6 +29,7 @@ class PlayersControllerTest {
 
     @Autowired MockMvc mockMvc;
     @Autowired RoomStore roomStore;
+    @MockitoSpyBean LobbySseRegistry lobbyStream;
 
     @BeforeEach
     void clearRooms() {
@@ -70,6 +79,38 @@ class PlayersControllerTest {
         mockMvc.perform(delete("/rooms/no-such-room/players/" + playerId)
                         .cookie(new jakarta.servlet.http.Cookie("playerid", playerId)))
                 .andExpect(status().isNotFound());
+    }
+
+    @Test
+    void theRoomIsGoneWhenItsOnlyPlayerLeavesBeforeAGameStarts() throws Exception {
+        Room room = buildRoom("host-1");
+        room.setStatus(GameStatus.WAITING);
+        roomStore.rooms.add(room);
+
+        mockMvc.perform(delete("/rooms/" + room.getId() + "/players/host-1")
+                        .cookie(new jakarta.servlet.http.Cookie("playerid", "host-1")))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/rooms/" + room.getId())).andExpect(status().isNotFound());
+        mockMvc.perform(get("/rooms")).andExpect(jsonPath("$", empty()));
+    }
+
+    @Test
+    void theNextPlayerBecomesHostWhenTheHostLeavesBeforeAGameStarts() throws Exception {
+        Room room = buildRoom("host-1");
+        room.setStatus(GameStatus.WAITING);
+        room.addPlayer("player-2");
+        roomStore.rooms.add(room);
+
+        mockMvc.perform(delete("/rooms/" + room.getId() + "/players/host-1")
+                        .cookie(new jakarta.servlet.http.Cookie("playerid", "host-1")))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(get("/rooms/" + room.getId()))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.hostId", is("player-2")))
+                .andExpect(jsonPath("$.players[*].id", contains("player-2")));
+        verify(lobbyStream).emit(any());
     }
 
     private Room buildRoom(String playerId) {

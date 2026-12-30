@@ -53,6 +53,12 @@ class StartGameTest {
     gameApi.restTemplate = gameServer;
     roomStore.rooms.clear();
     roomId = createRoom(HOST, "Dragon's Den");
+    mockMvc.perform(put("/rooms/" + roomId + "/players/host-1")
+            .cookie(HOST)
+            .contentType(MediaType.APPLICATION_JSON)
+            .content("""
+                {"name": "Ann", "profileId": "3"}"""))
+        .andExpect(status().isOk());
     mockMvc.perform(put("/rooms/" + roomId + "/game")
             .cookie(HOST)
             .contentType(MediaType.APPLICATION_JSON)
@@ -119,7 +125,7 @@ class StartGameTest {
             .cookie(host)
             .contentType(MediaType.APPLICATION_JSON)
             .content("""
-                {"name": "%s", "hostName": "Ann", "profileId": "3"}""".formatted(name)))
+                {"name": "%s"}""".formatted(name)))
         .andExpect(status().isCreated())
         .andReturn().getResponse().getContentAsString();
     return JsonPath.read(created, "$.id");
