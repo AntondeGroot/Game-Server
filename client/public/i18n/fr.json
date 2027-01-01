@@ -8,5 +8,6 @@
   "language": "Langue",
   "characterSelection": "Choix du personnage",
   "backToLobby": "Retour au lobby",
-  "enterUsername": "Entrez un nom d'utilisateur"
+  "enterUsername": "Entrez un nom d'utilisateur",
+  "selectProfilePicture": "Choisissez votre photo de profil"
 }

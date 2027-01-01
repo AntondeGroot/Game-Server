@@ -12,6 +12,25 @@
     data-1p-ignore="true"
     [value]="savedName"
   />
+  <fieldset class="profile-pic-grid">
+    <legend>{{ 'selectProfilePicture' | translate }}</legend>
+    @for (picture of pictures(); track picture.number) {
+      <label class="profile-pic-choice">
+        <input
+          type="radio"
+          name="picture"
+          [value]="picture.number"
+          [attr.aria-label]="picture.number + 1"
+        />
+        <span
+          class="profile-pic"
+          [style.background-image]="picture.image"
+          [style.background-size]="picture.size"
+          [style.background-position]="picture.position"
+        ></span>
+      </label>
+    }
+  </fieldset>
   <button type="button" class="back-to-lobby" (click)="backToLobby()">
     {{ 'backToLobby' | translate }}
   </button>
