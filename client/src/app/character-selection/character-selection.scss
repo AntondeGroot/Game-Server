@@ -1,4 +1,37 @@
-// The colours and sizes are GWT's, from GameRoom.css.
+.chosen-picture {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+
+  // Room for the text under the question mark, so the page doesn't jump when it goes away.
+  min-height: 212px;
+  margin-bottom: 12px;
+}
+
+.chosen-preview {
+  box-sizing: border-box;
+  width: 150px;
+  height: 150px;
+  background-origin: border-box;
+  border: 2px solid #f97316;
+  border-radius: 12px;
+  box-shadow: 0 0 18px rgb(249 115 22 / 55%);
+
+  &.random {
+    font-size: 104px;
+    font-weight: 900;
+    line-height: 146px;
+    color: #fff;
+    text-align: center;
+    text-shadow: 0 0 18px #fb923c;
+    background: radial-gradient(circle at 50% 35%, #8b5cf6, #2e1065);
+    border-color: #8b5cf6;
+    box-shadow: 0 0 18px rgb(139 92 246 / 45%);
+  }
+}
+
+// The colours and sizes below are GWT's, from GameRoom.css.
 .profile-pic-grid {
   display: flex;
   flex-wrap: wrap;
@@ -34,4 +67,8 @@
     outline: 2px solid #fff;
     outline-offset: 4px;
   }
+}
+
+.problem {
+  color: #f87171;
 }

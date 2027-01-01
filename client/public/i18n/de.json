@@ -9,5 +9,10 @@
   "characterSelection": "Charakterauswahl",
   "backToLobby": "Zurück zur Lobby",
   "enterUsername": "Benutzernamen eingeben",
-  "selectProfilePicture": "Wähle dein Profilbild"
+  "selectProfilePicture": "Wähle dein Profilbild",
+  "confirm": "Bestätigen",
+  "youHaveChosen": "Du hast gewählt",
+  "randomCharacter": "Zufälliger Charakter",
+  "errPleaseEnterUsername": "Bitte einen Benutzernamen eingeben.",
+  "errTryAgain": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
 }

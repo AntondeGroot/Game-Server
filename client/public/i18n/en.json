@@ -9,5 +9,10 @@
   "characterSelection": "Character Selection",
   "backToLobby": "Back to Lobby",
   "enterUsername": "Enter Username",
-  "selectProfilePicture": "Select Your Profile Picture"
+  "selectProfilePicture": "Select Your Profile Picture",
+  "confirm": "Confirm",
+  "youHaveChosen": "You have chosen",
+  "randomCharacter": "Random character",
+  "errPleaseEnterUsername": "Please enter a username.",
+  "errTryAgain": "Something went wrong. Please try again."
 }

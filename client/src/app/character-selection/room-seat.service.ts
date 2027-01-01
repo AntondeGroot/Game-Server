@@ -3,10 +3,16 @@ import { catchError, Observable, of } from 'rxjs';
 import { PlayersService } from '../../generated/api/api';
 import { PlayerService } from '../player/player.service';
 
+/** The player's seat in a room. */
 @Service()
-export class LeaveRoomService {
+export class RoomSeatService {
   private readonly api = inject(PlayersService);
   private readonly player = inject(PlayerService);
+
+  /** Seats the player with this name and picture; the host, who has a seat already, gets them. */
+  take(roomId: string, name: string, picture: number): Observable<unknown> {
+    return this.api.joinRoom(roomId, this.player.id(), { name, profileId: String(picture) });
+  }
 
   /**
    * Takes the player out of the room; the server deletes the room when nobody is left. A failed

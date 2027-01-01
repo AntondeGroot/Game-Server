@@ -9,5 +9,10 @@
   "characterSelection": "Karaktervalg",
   "backToLobby": "Tilbake til lobbyen",
   "enterUsername": "Skriv inn brukernavn",
-  "selectProfilePicture": "Velg profilbilde ditt"
+  "selectProfilePicture": "Velg profilbilde ditt",
+  "confirm": "Bekreft",
+  "youHaveChosen": "Du har valgt",
+  "randomCharacter": "Tilfeldig karakter",
+  "errPleaseEnterUsername": "Skriv inn et brukernavn.",
+  "errTryAgain": "Noe gikk galt. Prøv igjen."
 }
