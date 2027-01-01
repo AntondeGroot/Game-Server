@@ -6,25 +6,47 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { NEVER, Observable, of, Subject, throwError } from 'rxjs';
 import { GamesService, PlayersService } from '../../generated/api/api';
+import { SpriteSheet } from '../../generated/model/models';
 import en from '../../../public/i18n/en.json';
 import { routes } from '../app.routes';
 import { LobbyRoomsService } from '../lobby/lobby-rooms.service';
 
 const PLAYER_ID = '3f2b8c1e-9d4a-4e6b-a1c7-5d0e9f8b2a64';
 
-/** The fake server's answer to leaving a room. */
-type LeaveRoom = (roomId: string, playerId: string) => Observable<unknown>;
+/** The fake server's answers to the calls this page makes. */
+interface FakeServer {
+  leaveRoom: (roomId: string, playerId: string) => Observable<unknown>;
+  getSpriteSheets: () => Observable<SpriteSheet[]>;
+}
+
+/** A sheet of 2 by 2 pictures; a test only spells out what it's about. */
+function sheet(overrides: Partial<SpriteSheet> = {}): SpriteSheet {
+  return {
+    url: '/sheet.png',
+    cols: 2,
+    rows: 2,
+    imgWidth: 200,
+    imgHeight: 200,
+    insetPx: 0,
+    exclude: [],
+    onlyInclude: [],
+    botOnly: false,
+    ...overrides,
+  };
+}
 
 /** Opens an address of the app, as a player does by following a link. */
-async function openPage(
-  address: string,
-  leaveRoom: LeaveRoom = () => of(null),
-): Promise<HTMLElement> {
+async function openPage(address: string, answers: Partial<FakeServer> = {}): Promise<HTMLElement> {
+  const server: FakeServer = {
+    leaveRoom: () => of(null),
+    getSpriteSheets: () => of([]),
+    ...answers,
+  };
   TestBed.configureTestingModule({
     providers: [
       provideRouter(routes),
       provideTranslateService(),
-      { provide: PlayersService, useValue: { leaveRoom } },
+      { provide: PlayersService, useValue: server },
       // The lobby, for when the player goes back to it.
       { provide: LobbyRoomsService, useValue: { rooms: () => NEVER } },
       { provide: GamesService, useValue: { getGames: () => NEVER } },
@@ -77,10 +99,48 @@ describe('CharacterSelection', () => {
     expect(page.querySelector<HTMLInputElement>('input.player-name')?.value).toBe('');
   });
 
+  it('offers the pictures meant for people, numbered across all sheets', async () => {
+    const page = await openPage('/join/room-1', {
+      getSpriteSheets: () =>
+        of([
+          sheet({ exclude: [2] }), // pictures 0 to 3, without the second
+          sheet({ botOnly: true }), // 4 to 7, for computer players
+          sheet({ onlyInclude: [3] }), // 8 to 11, only the third
+        ]),
+    });
+
+    const pictures = page.querySelectorAll<HTMLInputElement>('input[name="picture"]');
+    expect([...pictures].map((picture) => picture.value)).toEqual(['0', '2', '3', '10']);
+  });
+
+  it('shows each picture as its own part of the sheet, without the edges', async () => {
+    const page = await openPage('/join/room-1', {
+      // Four cells of 60 by 60 pixels; without the edges, pictures of 40 by 40 are left.
+      getSpriteSheets: () => of([sheet({ imgWidth: 120, imgHeight: 120, insetPx: 10 })]),
+    });
+
+    const pictures = page.querySelectorAll<HTMLElement>('.profile-pic');
+    expect(pictures).toHaveLength(4);
+    const bottomLeft = pictures[2]?.style;
+    expect(bottomLeft?.backgroundImage).toBe('url("/sheet.png")');
+    expect(bottomLeft?.backgroundSize).toBe('300% 300%'); // the sheet is 3 times a picture
+    // The picture starts at 10 px from the left and 70 px from the top, of the 80 px to spare.
+    expect(bottomLeft?.backgroundPosition).toBe('12.5% 87.5%');
+  });
+
+  it('still opens when the pictures cannot be loaded', async () => {
+    const page = await openPage('/join/room-1', {
+      getSpriteSheets: () => throwError(() => new Error('offline')),
+    });
+
+    expect(page.querySelector('h1')?.textContent).toBe('Character Selection');
+    expect(page.querySelector('button.back-to-lobby')).not.toBeNull();
+  });
+
   it('leaves the room and then opens the lobby when you go back', async () => {
     const answer = new Subject<null>();
-    const leaveRoom = vi.fn<LeaveRoom>(() => answer);
-    const page = await openPage('/join/room-1', leaveRoom);
+    const leaveRoom = vi.fn<FakeServer['leaveRoom']>(() => answer);
+    const page = await openPage('/join/room-1', { leaveRoom });
 
     page.querySelector<HTMLButtonElement>('button.back-to-lobby')?.click();
     await TestBed.inject(ApplicationRef).whenStable();
@@ -95,7 +155,9 @@ describe('CharacterSelection', () => {
   });
 
   it('opens the lobby when leaving the room fails', async () => {
-    const page = await openPage('/join/room-1', () => throwError(() => new Error('404')));
+    const page = await openPage('/join/room-1', {
+      leaveRoom: () => throwError(() => new Error('404')),
+    });
 
     page.querySelector<HTMLButtonElement>('button.back-to-lobby')?.click();
     await TestBed.inject(ApplicationRef).whenStable();

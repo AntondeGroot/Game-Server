@@ -1,0 +1,37 @@
+// The colours and sizes are GWT's, from GameRoom.css.
+.profile-pic-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  padding: 10px;
+  border: 1px solid rgb(139 92 246 / 20%);
+  border-radius: 12px;
+}
+
+// Invisible but still there, for the keyboard and screen readers; the picture shows its state.
+.profile-pic-choice input {
+  position: absolute;
+  opacity: 0;
+}
+
+.profile-pic {
+  display: block;
+  box-sizing: border-box;
+  width: 100px;
+  height: 100px;
+  cursor: pointer;
+  background-origin: border-box;
+  border: 2px solid rgb(139 92 246 / 30%);
+  border-radius: 8px;
+
+  input:checked + & {
+    border-color: #f97316;
+    box-shadow: 0 0 0 2px rgb(249 115 22 / 75%);
+  }
+
+  input:focus-visible + & {
+    outline: 2px solid #fff;
+    outline-offset: 4px;
+  }
+}
