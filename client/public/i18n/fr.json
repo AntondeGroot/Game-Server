@@ -7,5 +7,6 @@
   "statusPlaying": "En cours",
   "language": "Langue",
   "characterSelection": "Choix du personnage",
-  "backToLobby": "Retour au lobby"
+  "backToLobby": "Retour au lobby",
+  "enterUsername": "Entrez un nom d'utilisateur"
 }

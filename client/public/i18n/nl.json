@@ -7,5 +7,6 @@
   "statusPlaying": "Speelt",
   "language": "Taal",
   "characterSelection": "Karakterselectie",
-  "backToLobby": "Terug naar lobby"
+  "backToLobby": "Terug naar lobby",
+  "enterUsername": "Gebruikersnaam invoeren"
 }
