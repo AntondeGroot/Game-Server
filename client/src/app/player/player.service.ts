@@ -8,7 +8,15 @@ const PLAYER_ID = 'playerid';
 export class PlayerService {
   /** Gives a new player an id. The server recognises the player by this cookie. */
   ensureId(): void {
-    const id = readCookie(PLAYER_ID);
-    if (!id || !isUuid(id)) saveCookie(PLAYER_ID, randomUuid());
+    this.id();
+  }
+
+  /** The player's id; a player without a valid one gets a new one. */
+  id(): string {
+    const saved = readCookie(PLAYER_ID);
+    if (saved && isUuid(saved)) return saved;
+    const id = randomUuid();
+    saveCookie(PLAYER_ID, id);
+    return id;
   }
 }

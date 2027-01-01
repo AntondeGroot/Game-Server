@@ -5,5 +5,7 @@
   "statusWaiting": "In attesa...",
   "statusFull": "Completo",
   "statusPlaying": "In gioco",
-  "language": "Lingua"
+  "language": "Lingua",
+  "characterSelection": "Selezione personaggio",
+  "backToLobby": "Torna alla lobby"
 }
