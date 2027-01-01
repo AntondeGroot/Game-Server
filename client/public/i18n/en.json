@@ -5,5 +5,7 @@
   "statusWaiting": "Waiting...",
   "statusFull": "Full",
   "statusPlaying": "Playing",
-  "language": "Language"
+  "language": "Language",
+  "characterSelection": "Character Selection",
+  "backToLobby": "Back to Lobby"
 }

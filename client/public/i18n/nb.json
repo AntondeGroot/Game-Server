@@ -5,5 +5,7 @@
   "statusWaiting": "Venter...",
   "statusFull": "Fullt",
   "statusPlaying": "Spiller",
-  "language": "Språk"
+  "language": "Språk",
+  "characterSelection": "Karaktervalg",
+  "backToLobby": "Tilbake til lobbyen"
 }

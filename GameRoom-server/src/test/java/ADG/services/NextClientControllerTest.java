@@ -23,4 +23,11 @@ class NextClientControllerTest {
         .andExpect(status().isOk())
         .andExpect(forwardedUrl("/next/index.html"));
   }
+
+  @Test
+  void refreshingTheJoinPageServesTheAngularPage() throws Exception {
+    mockMvc.perform(get("/next/join/room-1"))
+        .andExpect(status().isOk())
+        .andExpect(forwardedUrl("/next/index.html"));
+  }
 }
