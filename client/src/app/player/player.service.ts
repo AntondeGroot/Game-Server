@@ -25,4 +25,9 @@ export class PlayerService {
   savedName(): string {
     return readCookie(PLAYER_NAME) ?? '';
   }
+
+  /** Remembers the name for next time, here and in GWT. */
+  saveName(name: string): void {
+    saveCookie(PLAYER_NAME, name);
+  }
 }

@@ -9,5 +9,10 @@
   "characterSelection": "Karakterselectie",
   "backToLobby": "Terug naar lobby",
   "enterUsername": "Gebruikersnaam invoeren",
-  "selectProfilePicture": "Selecteer je profielfoto"
+  "selectProfilePicture": "Selecteer je profielfoto",
+  "confirm": "Bevestigen",
+  "youHaveChosen": "Je hebt gekozen",
+  "randomCharacter": "Willekeurig karakter",
+  "errPleaseEnterUsername": "Voer een gebruikersnaam in.",
+  "errTryAgain": "Er ging iets mis. Probeer het opnieuw."
 }

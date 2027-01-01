@@ -9,5 +9,10 @@
   "characterSelection": "Choix du personnage",
   "backToLobby": "Retour au lobby",
   "enterUsername": "Entrez un nom d'utilisateur",
-  "selectProfilePicture": "Choisissez votre photo de profil"
+  "selectProfilePicture": "Choisissez votre photo de profil",
+  "confirm": "Confirmer",
+  "youHaveChosen": "Vous avez choisi",
+  "randomCharacter": "Personnage aléatoire",
+  "errPleaseEnterUsername": "Veuillez entrer un nom d'utilisateur.",
+  "errTryAgain": "Une erreur s'est produite. Veuillez réessayer."
 }

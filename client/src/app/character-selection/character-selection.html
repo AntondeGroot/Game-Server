@@ -1,8 +1,23 @@
 <main class="character-selection">
   <h1>{{ 'characterSelection' | translate }}</h1>
+  <section class="chosen-picture" aria-live="polite">
+    <div>{{ 'youHaveChosen' | translate }}</div>
+    @if (chosenPicture(); as picture) {
+      <div
+        class="chosen-preview"
+        [style.background-image]="picture.image"
+        [style.background-size]="picture.size"
+        [style.background-position]="picture.position"
+      ></div>
+    } @else {
+      <div class="chosen-preview random" aria-hidden="true">?</div>
+      <div>{{ 'randomCharacter' | translate }}</div>
+    }
+  </section>
   <label for="player-name">{{ 'enterUsername' | translate }}</label>
   <!-- Keeps browsers and password managers from filling in a saved login, such as the admin's. -->
   <input
+    #nameField
     id="player-name"
     class="player-name"
     type="text"
@@ -10,7 +25,8 @@
     autocomplete="off"
     data-lpignore="true"
     data-1p-ignore="true"
-    [value]="savedName"
+    [value]="name()"
+    (input)="name.set(nameField.value)"
   />
   <fieldset class="profile-pic-grid">
     <legend>{{ 'selectProfilePicture' | translate }}</legend>
@@ -21,6 +37,9 @@
           name="picture"
           [value]="picture.number"
           [attr.aria-label]="picture.number + 1"
+          [checked]="picture === chosenPicture()"
+          (click)="toggle(picture)"
+          (keyup.space)="toggleOffWithSpace(picture, $event)"
         />
         <span
           class="profile-pic"
@@ -31,7 +50,11 @@
       </label>
     }
   </fieldset>
+  @if (problem(); as text) {
+    <p class="problem" role="alert">{{ text }}</p>
+  }
   <button type="button" class="back-to-lobby" (click)="backToLobby()">
     {{ 'backToLobby' | translate }}
   </button>
+  <button type="button" class="confirm" (click)="confirm()">{{ 'confirm' | translate }}</button>
 </main>
