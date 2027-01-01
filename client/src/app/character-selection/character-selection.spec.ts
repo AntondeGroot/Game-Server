@@ -46,12 +46,35 @@ describe('CharacterSelection', () => {
 
   afterEach(() => {
     document.cookie = 'playerid=; path=/; max-age=0';
+    document.cookie = 'username=; path=/; max-age=0';
   });
 
   it('opens at the join address of a room', async () => {
     const page = await openPage('/join/room-1');
 
     expect(page.querySelector('h1')?.textContent).toBe('Character Selection');
+  });
+
+  it('fills in the name you used last time', async () => {
+    document.cookie = 'username=Ren%C3%A9%20B; path=/'; // "René B", as GWT saves it
+
+    const page = await openPage('/join/room-1');
+
+    expect(page.querySelector<HTMLInputElement>('input.player-name')?.value).toBe('René B');
+  });
+
+  it('takes a name of at most 15 characters, like the server', async () => {
+    const page = await openPage('/join/room-1');
+
+    expect(page.querySelector<HTMLInputElement>('input.player-name')?.maxLength).toBe(15);
+  });
+
+  it('leaves the name empty when its cookie is broken', async () => {
+    document.cookie = 'username=%; path=/'; // can't be decoded
+
+    const page = await openPage('/join/room-1');
+
+    expect(page.querySelector<HTMLInputElement>('input.player-name')?.value).toBe('');
   });
 
   it('leaves the room and then opens the lobby when you go back', async () => {

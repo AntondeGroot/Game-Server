@@ -1,6 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
+import { PlayerService } from '../player/player.service';
 import { LeaveRoomService } from './leave-room.service';
 
 /** Where the host and everyone who joins choose their name and picture for a room. */
@@ -13,6 +14,7 @@ export class CharacterSelection {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly leaveRoom = inject(LeaveRoomService);
+  readonly savedName = inject(PlayerService).savedName();
 
   /** Waits for the server, so the lobby no longer shows the player in this room. */
   backToLobby(): void {

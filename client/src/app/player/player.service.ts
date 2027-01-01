@@ -3,6 +3,7 @@ import { readCookie, saveCookie } from '../cookies/cookie.util';
 import { isUuid, randomUuid } from './uuid.util';
 
 const PLAYER_ID = 'playerid';
+const PLAYER_NAME = 'username';
 
 @Service()
 export class PlayerService {
@@ -18,5 +19,10 @@ export class PlayerService {
     const id = randomUuid();
     saveCookie(PLAYER_ID, id);
     return id;
+  }
+
+  /** The name the player used last time, here or in GWT; empty for a new player. */
+  savedName(): string {
+    return readCookie(PLAYER_NAME) ?? '';
   }
 }

@@ -7,5 +7,6 @@
   "statusPlaying": "Playing",
   "language": "Language",
   "characterSelection": "Character Selection",
-  "backToLobby": "Back to Lobby"
+  "backToLobby": "Back to Lobby",
+  "enterUsername": "Enter Username"
 }

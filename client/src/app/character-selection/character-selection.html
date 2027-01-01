@@ -1,5 +1,17 @@
 <main class="character-selection">
   <h1>{{ 'characterSelection' | translate }}</h1>
+  <label for="player-name">{{ 'enterUsername' | translate }}</label>
+  <!-- Keeps browsers and password managers from filling in a saved login, such as the admin's. -->
+  <input
+    id="player-name"
+    class="player-name"
+    type="text"
+    maxlength="15"
+    autocomplete="off"
+    data-lpignore="true"
+    data-1p-ignore="true"
+    [value]="savedName"
+  />
   <button type="button" class="back-to-lobby" (click)="backToLobby()">
     {{ 'backToLobby' | translate }}
   </button>

@@ -7,5 +7,6 @@
   "statusPlaying": "Spiller",
   "language": "Språk",
   "characterSelection": "Karaktervalg",
-  "backToLobby": "Tilbake til lobbyen"
+  "backToLobby": "Tilbake til lobbyen",
+  "enterUsername": "Skriv inn brukernavn"
 }
