@@ -1,5 +1,8 @@
 {
   "gameLobby": "Spellobby",
+  "roomName": "Kamernaam",
+  "randomName": "Willekeurige naam",
+  "createRoom": "Kamer aanmaken",
   "noRoomsTitle": "Nog geen kamers",
   "loadingRooms": "Kamers laden…",
   "statusWaiting": "Wachten...",
@@ -14,5 +17,8 @@
   "youHaveChosen": "Je hebt gekozen",
   "randomCharacter": "Willekeurig karakter",
   "errPleaseEnterUsername": "Voer een gebruikersnaam in.",
+  "errRoomNameTooShort": "Kamernaam moet minimaal 3 tekens bevatten.",
+  "errRoomNameExists": "Een kamer met deze naam bestaat al.",
+  "errNoRandomRoomNames": "Geen willekeurige kamernamen beschikbaar — voer er zelf een in.",
   "errTryAgain": "Er ging iets mis. Probeer het opnieuw."
 }

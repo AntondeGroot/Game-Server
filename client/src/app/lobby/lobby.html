@@ -1,6 +1,7 @@
 <main class="lobby">
   <app-language-selector />
   <h1>{{ 'gameLobby' | translate }}</h1>
+  <app-create-room [openRooms]="rooms() ?? []" />
   <ul class="room-list">
     @if (rooms(); as roomList) {
       @for (room of roomList; track room.id) {
