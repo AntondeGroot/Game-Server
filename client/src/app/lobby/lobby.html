@@ -12,6 +12,11 @@
           <div class="room-cell-status" [class]="'status-' + room.status.toLowerCase()">
             {{ room.hasPassword ? '🔑 ' : '' }}{{ statusKeys[room.status] | translate }}
           </div>
+          <div class="room-cell-action">
+            @if (actionKey(room); as key) {
+              <button type="button" (click)="enter(room)">{{ key | translate }}</button>
+            }
+          </div>
         </li>
       } @empty {
         <li>{{ 'noRoomsTitle' | translate }}</li>

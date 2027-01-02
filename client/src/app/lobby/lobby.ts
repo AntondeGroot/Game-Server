@@ -1,11 +1,12 @@
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CreateRoom } from '../create-room/create-room';
 import { LanguageSelector } from '../language/language-selector';
 import { LobbyGamesService } from './lobby-games.service';
 import { LobbyRoomsService } from './lobby-rooms.service';
-import { RoomStatus } from '../../generated/model/models';
+import { RoomStatus, RoomSummary } from '../../generated/model/models';
 
 @Component({
   imports: [CreateRoom, LanguageSelector, TranslatePipe],
@@ -13,6 +14,7 @@ import { RoomStatus } from '../../generated/model/models';
   templateUrl: './lobby.html',
 })
 export class Lobby {
+  private readonly router = inject(Router);
   private readonly roomsService = inject(LobbyRoomsService);
   private readonly gamesService = inject(LobbyGamesService);
   readonly rooms = toSignal(this.roomsService.rooms());
@@ -27,5 +29,22 @@ export class Lobby {
   /** The game's name, or its id when the game isn't listed (offline, or not fetched). */
   gameName(gameId: string | undefined): string | undefined {
     return this.games().find((game) => game.id === gameId)?.name ?? gameId;
+  }
+
+  /** The translation key of the room's button, or undefined when the player can't enter it. */
+  actionKey(room: RoomSummary): string | undefined {
+    // Until there is a room page (step 3), a game in progress has nowhere to go back to.
+    if (room.status === 'PLAYING') return undefined;
+    if (room.joined) return 'rejoin';
+    return room.status === 'WAITING' ? 'join' : undefined;
+  }
+
+  /**
+   * Opens character selection. Someone who is in the room already can change their choices there;
+   * `rejoin` tells that page to keep their place when they go back.
+   */
+  enter(room: RoomSummary): void {
+    const queryParams = room.joined ? { rejoin: true } : {};
+    void this.router.navigate(['/join', room.id], { queryParams });
   }
 }

@@ -1,11 +1,14 @@
+import { Location } from '@angular/common';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { defer, NEVER, Observable, of, throwError } from 'rxjs';
 import { GamesService } from '../../generated/api/api';
 import { Game, RoomSummary } from '../../generated/model/models';
 import en from '../../../public/i18n/en.json';
 import nl from '../../../public/i18n/nl.json';
+import { routes } from '../app.routes';
 import { Lobby } from './lobby';
 import { LobbyRoomsService } from './lobby-rooms.service';
 
@@ -68,6 +71,7 @@ async function renderLobbyWith(
     providers: [
       { provide: LobbyRoomsService, useValue: fakeRooms },
       { provide: GamesService, useValue: { getGames: () => games } },
+      provideRouter(routes),
       provideTranslateService(),
     ],
   }).compileComponents();
@@ -175,6 +179,36 @@ describe('Lobby', () => {
 
     const game = page.querySelector('.room-cell-game');
     expect(game?.textContent?.trim()).toBe('chess');
+  });
+
+  it('offers "Join" on waiting rooms and "Rejoin" on your own, but not once it is playing', async () => {
+    const page = await renderLobby([
+      room({ id: 'a', status: 'WAITING' }),
+      room({ id: 'b', status: 'FULL' }),
+      room({ id: 'c', status: 'PLAYING' }),
+      room({ id: 'd', status: 'WAITING', joined: true }),
+      room({ id: 'e', status: 'FULL', joined: true }),
+      room({ id: 'f', status: 'PLAYING', joined: true }),
+    ]);
+
+    const buttons = [...page.querySelectorAll('.room-list li')].map(
+      (row) => row.querySelector('button')?.textContent?.trim() ?? 'none',
+    );
+    expect(buttons).toEqual(['Join', 'none', 'none', 'Rejoin', 'Rejoin', 'none']);
+  });
+
+  it.each([
+    ['Join', false, '/join/room-9'],
+    ['Rejoin', true, '/join/room-9?rejoin=true'],
+  ])('opens character selection when you click "%s"', async (text, joined, address) => {
+    const page = await renderLobby([room({ id: 'room-9', joined })]);
+    const button = page.querySelector<HTMLButtonElement>('.room-cell-action button');
+    expect(button?.textContent?.trim()).toBe(text);
+
+    button?.click();
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(TestBed.inject(Location).path()).toBe(address);
   });
 
   it('shows its texts in the chosen language', async () => {

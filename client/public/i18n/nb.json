@@ -8,6 +8,8 @@
   "statusWaiting": "Venter...",
   "statusFull": "Fullt",
   "statusPlaying": "Spiller",
+  "join": "Bli med",
+  "rejoin": "Bli med igjen",
   "language": "Språk",
   "characterSelection": "Karaktervalg",
   "backToLobby": "Tilbake til lobbyen",

@@ -8,6 +8,8 @@
   "statusWaiting": "Wachten...",
   "statusFull": "Vol",
   "statusPlaying": "Speelt",
+  "join": "Deelnemen",
+  "rejoin": "Opnieuw deelnemen",
   "language": "Taal",
   "characterSelection": "Karakterselectie",
   "backToLobby": "Terug naar lobby",
