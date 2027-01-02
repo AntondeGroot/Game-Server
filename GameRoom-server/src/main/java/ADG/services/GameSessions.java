@@ -3,7 +3,6 @@ package ADG.services;
 import static org.springframework.http.HttpStatus.BAD_GATEWAY;
 import static org.springframework.http.HttpStatus.CONFLICT;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
-import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 import ADG.Lobby.GameDefinition;
 import ADG.Lobby.GameStatus;
@@ -107,8 +106,7 @@ public class GameSessions {
   }
 
   private Room findRoom(String roomId) {
-    return rooms.findRoom(roomId)
-        .orElseThrow(() -> new ResponseStatusException(NOT_FOUND, "There is no room " + roomId + "."));
+    return rooms.findRoom(roomId).orElseThrow(() -> Refusal.roomNotFound(roomId));
   }
 
   private GameDefinition chosenGame(Room room) {

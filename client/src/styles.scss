@@ -1,6 +1,4 @@
-body {
-  margin: 0;
-  background: #0d0820;
-  color: #ede8ff;
-  font-family: Nunito, 'Segoe UI', system-ui, sans-serif;
-}
+// The look is GWT's, from GameRoom.css. Here is what the pages share; each component styles the rest.
+@use 'styles/tokens';
+@use 'styles/page';
+@use 'styles/buttons';

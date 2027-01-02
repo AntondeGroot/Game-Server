@@ -1,0 +1,52 @@
+// The colours and sizes below are GWT's, from GameRoom.css.
+dialog {
+  box-sizing: border-box;
+  width: 340px;
+  max-width: calc(100vw - 32px);
+  padding: 26px 26px 22px;
+  color: inherit;
+  text-align: center;
+  background: linear-gradient(160deg, #1c1040 0%, #0f0820 100%);
+  border: 1px solid rgb(139 92 246 / 40%);
+  border-radius: 20px;
+  box-shadow:
+    0 24px 70px rgb(0 0 0 / 60%),
+    0 0 0 1px rgb(139 92 246 / 15%),
+    inset 0 1px 0 rgb(255 255 255 / 4%);
+  animation: modal-in 0.26s cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
+
+  &::backdrop {
+    background: rgb(6 4 13 / 72%);
+    backdrop-filter: blur(5px);
+    animation: backdrop-in 0.2s ease both;
+  }
+}
+
+@keyframes modal-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes backdrop-in {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog,
+  dialog::backdrop {
+    animation: none;
+  }
+}

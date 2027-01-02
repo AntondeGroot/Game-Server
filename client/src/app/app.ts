@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
-/** The page shell. Until the lobby moves over (step 2) it only says where to play. */
+/** The page shell. */
 @Component({
   imports: [RouterOutlet],
   selector: 'app-root',

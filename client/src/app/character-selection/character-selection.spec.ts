@@ -5,12 +5,19 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
-import { NEVER, Observable, of, Subject, throwError } from 'rxjs';
+import { concat, NEVER, Observable, of, Subject, throwError } from 'rxjs';
 import { GamesService, PlayersService } from '../../generated/api/api';
-import { JoinRoomRequest, SpriteSheet } from '../../generated/model/models';
+import {
+  JoinRoomRequest,
+  Player,
+  RoomStreamEvent,
+  SpriteSheet,
+} from '../../generated/model/models';
 import en from '../../../public/i18n/en.json';
+import nl from '../../../public/i18n/nl.json';
 import { routes } from '../app.routes';
 import { LobbyRoomsService } from '../lobby/lobby-rooms.service';
+import { RoomStreamService } from '../room-stream/room-stream.service';
 
 const PLAYER_ID = '3f2b8c1e-9d4a-4e6b-a1c7-5d0e9f8b2a64';
 
@@ -19,6 +26,7 @@ interface FakeServer {
   joinRoom: (roomId: string, playerId: string, body: JoinRoomRequest) => Observable<unknown>;
   leaveRoom: (roomId: string, playerId: string) => Observable<unknown>;
   getSpriteSheets: () => Observable<SpriteSheet[]>;
+  follow: () => Observable<RoomStreamEvent>;
 }
 
 /** A sheet of 2 by 2 pictures; a test only spells out what it's about. */
@@ -37,12 +45,39 @@ function sheet(overrides: Partial<SpriteSheet> = {}): SpriteSheet {
   };
 }
 
+/** What the room's stream sends while these players are in it. */
+function roomWith(players: Player[], uniqueProfilePics = true): RoomStreamEvent {
+  return {
+    room: {
+      id: 'room-1',
+      name: 'Kitchen',
+      hostId: 'bob',
+      status: 'WAITING',
+      players,
+      minPlayers: 2,
+      maxPlayers: 4,
+      uniqueProfilePics,
+      settings: { anyPlayerCanSelectGame: false, anyPlayerCanSetOptions: false },
+      gameOptions: {},
+      hasPassword: false,
+      embeddedSettings: false,
+    },
+    presentPlayerIds: [],
+  };
+}
+
+/** A room stream that sends this and stays open; it would only end if the room was deleted. */
+function streaming(event: RoomStreamEvent): Observable<RoomStreamEvent> {
+  return concat(of(event), NEVER);
+}
+
 /** Opens an address of the app, as a player does by following a link. */
 async function openPage(address: string, answers: Partial<FakeServer> = {}): Promise<HTMLElement> {
   const server: FakeServer = {
     joinRoom: () => of(null),
     leaveRoom: () => of(null),
     getSpriteSheets: () => of([]),
+    follow: () => NEVER,
     ...answers,
   };
   TestBed.configureTestingModule({
@@ -50,6 +85,7 @@ async function openPage(address: string, answers: Partial<FakeServer> = {}): Pro
       provideRouter(routes),
       provideTranslateService(),
       { provide: PlayersService, useValue: server },
+      { provide: RoomStreamService, useValue: server },
       // The lobby, for when the player goes back to it.
       { provide: LobbyRoomsService, useValue: { rooms: () => NEVER } },
       { provide: GamesService, useValue: { getGames: () => NEVER } },
@@ -57,6 +93,7 @@ async function openPage(address: string, answers: Partial<FakeServer> = {}): Pro
   });
   const translate = TestBed.inject(TranslateService);
   translate.setTranslation('en', en);
+  translate.setTranslation('nl', nl);
   translate.use('en');
 
   const harness = await RouterTestingHarness.create(address);
@@ -88,6 +125,7 @@ describe('CharacterSelection', () => {
     vi.restoreAllMocks();
     document.cookie = 'playerid=; path=/; max-age=0';
     document.cookie = 'username=; path=/; max-age=0';
+    document.cookie = 'language=; path=/; max-age=0';
   });
 
   it('opens at the join address of a room', async () => {
@@ -219,6 +257,21 @@ describe('CharacterSelection', () => {
     expect(joinRoom).not.toHaveBeenCalled();
   });
 
+  it('switches its texts, and what went wrong, to the language you choose', async () => {
+    const page = await openPage('/join/room-1');
+    await click(page, 'button.confirm');
+    const selector = page.querySelector<HTMLSelectElement>('select.language-selector');
+    expect(selector).not.toBeNull();
+    if (!selector) return;
+
+    selector.value = 'nl';
+    selector.dispatchEvent(new Event('change', { bubbles: true }));
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(page.querySelector('h1')?.textContent).toBe(nl.characterSelection);
+    expect(page.querySelector('[role="alert"]')?.textContent).toBe(nl.errPleaseEnterUsername);
+  });
+
   it('stays here and says why when the server refuses', async () => {
     const refusal = new HttpErrorResponse({ status: 409, error: { detail: 'This room is full.' } });
     const page = await openPage('/join/room-1', {
@@ -289,5 +342,82 @@ describe('CharacterSelection', () => {
 
     expect(TestBed.inject(Location).path()).toBe('');
     expect(leaveRoom).not.toHaveBeenCalled();
+  });
+
+  /** The numbers of the pictures the player can't choose. */
+  const takenPictures = (page: HTMLElement) =>
+    [...page.querySelectorAll<HTMLInputElement>('input[name="picture"]:disabled')].map(
+      (picture) => picture.value,
+    );
+
+  it('crosses out the pictures of the other players as they choose them', async () => {
+    const stream = new Subject<RoomStreamEvent>();
+    const follow = vi.fn(() => stream);
+    const page = await openPage('/join/room-1', { follow, getSpriteSheets: () => of([sheet()]) });
+    expect(follow).toHaveBeenCalledExactlyOnceWith('room-1');
+    expect(takenPictures(page)).toEqual([]);
+
+    // Bob has chosen, Eve is still choosing, and picture 3 is your own.
+    stream.next(
+      roomWith([{ id: 'bob', profileId: '1' }, { id: 'eve' }, { id: PLAYER_ID, profileId: '3' }]),
+    );
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(takenPictures(page)).toEqual(['1']);
+  });
+
+  it('crosses nothing out in a room where players may have the same picture', async () => {
+    const page = await openPage('/join/room-1', {
+      follow: () => streaming(roomWith([{ id: 'bob', profileId: '1' }], false)),
+      getSpriteSheets: () => of([sheet()]),
+    });
+
+    expect(page.querySelectorAll('input[name="picture"]')).toHaveLength(4);
+    expect(takenPictures(page)).toEqual([]);
+  });
+
+  it('gives you a random picture that nobody else has', async () => {
+    const joinRoom = vi.fn<FakeServer['joinRoom']>(() => of(null));
+    const page = await openPage('/join/room-1', {
+      joinRoom,
+      follow: () => streaming(roomWith([{ id: 'bob', profileId: '3' }])),
+      getSpriteSheets: () => of([sheet()]),
+    });
+    typeName(page, 'Ann');
+
+    vi.spyOn(Math, 'random').mockReturnValue(0.99); // the last one that is free
+    await click(page, 'button.confirm');
+
+    expect(joinRoom.mock.lastCall?.[2].profileId).toBe('2');
+  });
+
+  it('tells you when another player takes the picture you had chosen', async () => {
+    const stream = new Subject<RoomStreamEvent>();
+    const page = await openPage('/join/room-1', {
+      follow: () => stream,
+      getSpriteSheets: () => of([sheet()]),
+    });
+    await click(page, 'input[name="picture"][value="1"]');
+
+    stream.next(roomWith([{ id: 'bob', profileId: '1' }]));
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(page.querySelector('.chosen-picture')?.textContent).toContain('Random character');
+    expect(page.querySelector('[role="alert"]')?.textContent).toBe(
+      'Your selected profile was taken by another player.',
+    );
+
+    await click(page, 'input[name="picture"][value="2"]');
+    expect(page.querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('opens the lobby when the room is deleted', async () => {
+    const stream = new Subject<RoomStreamEvent>();
+    const page = await openPage('/join/room-1', { follow: () => stream });
+
+    stream.complete();
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(page.querySelector('h1')?.textContent).toBe('Game Lobby');
   });
 });

@@ -1,5 +1,6 @@
-<main class="character-selection">
+<main class="character-selection page">
   <h1>{{ 'characterSelection' | translate }}</h1>
+  <app-language-selector />
   <section class="chosen-picture" aria-live="polite">
     <div>{{ 'youHaveChosen' | translate }}</div>
     @if (chosenPicture(); as picture) {
@@ -14,47 +15,60 @@
       <div>{{ 'randomCharacter' | translate }}</div>
     }
   </section>
-  <label for="player-name">{{ 'enterUsername' | translate }}</label>
-  <!-- Keeps browsers and password managers from filling in a saved login, such as the admin's. -->
-  <input
-    #nameField
-    id="player-name"
-    class="player-name"
-    type="text"
-    maxlength="15"
-    autocomplete="off"
-    data-lpignore="true"
-    data-1p-ignore="true"
-    [value]="name()"
-    (input)="name.set(nameField.value)"
-  />
-  <fieldset class="profile-pic-grid">
-    <legend>{{ 'selectProfilePicture' | translate }}</legend>
-    @for (picture of pictures(); track picture.number) {
-      <label class="profile-pic-choice">
-        <input
-          type="radio"
-          name="picture"
-          [value]="picture.number"
-          [attr.aria-label]="picture.number + 1"
-          [checked]="picture === chosenPicture()"
-          (click)="toggle(picture)"
-          (keyup.space)="toggleOffWithSpace(picture, $event)"
-        />
-        <span
-          class="profile-pic"
-          [style.background-image]="picture.image"
-          [style.background-size]="picture.size"
-          [style.background-position]="picture.position"
-        ></span>
-      </label>
-    }
+  <div class="step name-step">
+    <span class="step-number" aria-hidden="true">1</span>
+    <label for="player-name">{{ 'enterUsername' | translate }}</label>
+    <!-- Keeps browsers and password managers from filling in a saved login, such as the admin's. -->
+    <input
+      #nameField
+      id="player-name"
+      class="player-name"
+      type="text"
+      maxlength="15"
+      autocomplete="off"
+      data-lpignore="true"
+      data-1p-ignore="true"
+      [value]="name()"
+      (input)="name.set(nameField.value)"
+    />
+  </div>
+  <fieldset>
+    <legend class="step">
+      <span class="step-number" aria-hidden="true">2</span>
+      {{ 'selectProfilePicture' | translate }}
+    </legend>
+    <div class="profile-pic-grid">
+      @for (picture of pictures(); track picture.number) {
+        <label class="profile-pic-choice">
+          <input
+            type="radio"
+            name="picture"
+            [value]="picture.number"
+            [attr.aria-label]="picture.number + 1"
+            [disabled]="taken().has(picture.number)"
+            [checked]="picture === chosenPicture()"
+            (click)="toggle(picture)"
+            (keyup.space)="toggleOffWithSpace(picture, $event)"
+          />
+          <span
+            class="profile-pic"
+            [style.background-image]="picture.image"
+            [style.background-size]="picture.size"
+            [style.background-position]="picture.position"
+          ></span>
+        </label>
+      }
+    </div>
   </fieldset>
   @if (problem(); as text) {
-    <p class="problem" role="alert">{{ text }}</p>
+    <p class="problem" role="alert">{{ text | translate }}</p>
   }
-  <button type="button" class="back-to-lobby" (click)="backToLobby()">
-    {{ 'backToLobby' | translate }}
-  </button>
-  <button type="button" class="confirm" (click)="confirm()">{{ 'confirm' | translate }}</button>
+  <div class="actions">
+    <button type="button" class="back-to-lobby secondary-button" (click)="backToLobby()">
+      {{ 'backToLobby' | translate }}
+    </button>
+    <button type="button" class="confirm primary-button" (click)="confirm()">
+      {{ 'confirm' | translate }}
+    </button>
+  </div>
 </main>
