@@ -1,0 +1,20 @@
+<form class="create-room-form" (submit)="create($event)">
+  <label for="room-name">{{ 'roomName' | translate }}</label>
+  <input
+    #nameField
+    id="room-name"
+    class="room-name"
+    type="text"
+    maxlength="25"
+    autocomplete="off"
+    [value]="name()"
+    (input)="name.set(nameField.value)"
+  />
+  <button type="button" class="random-name" (click)="suggestName()">
+    {{ 'randomName' | translate }}
+  </button>
+  <button type="submit" class="create-room">{{ 'createRoom' | translate }}</button>
+  @if (problem(); as text) {
+    <p class="problem" role="alert">{{ text | translate }}</p>
+  }
+</form>

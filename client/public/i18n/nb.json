@@ -1,5 +1,8 @@
 {
   "gameLobby": "Spilllobby",
+  "roomName": "Romnavn",
+  "randomName": "Tilfeldig navn",
+  "createRoom": "Opprett rom",
   "noRoomsTitle": "Ingen rom ennå",
   "loadingRooms": "Laster rom…",
   "statusWaiting": "Venter...",
@@ -14,5 +17,8 @@
   "youHaveChosen": "Du har valgt",
   "randomCharacter": "Tilfeldig karakter",
   "errPleaseEnterUsername": "Skriv inn et brukernavn.",
+  "errRoomNameTooShort": "Romnavnet må ha minst 3 tegn.",
+  "errRoomNameExists": "Et rom med dette navnet finnes allerede.",
+  "errNoRandomRoomNames": "Ingen tilfeldige romnavn tilgjengelig — vennligst skriv inn et selv.",
   "errTryAgain": "Noe gikk galt. Prøv igjen."
 }

@@ -1,5 +1,8 @@
 {
   "gameLobby": "Game Lobby",
+  "roomName": "Room Name",
+  "randomName": "Random name",
+  "createRoom": "Create Room",
   "noRoomsTitle": "No rooms yet",
   "loadingRooms": "Loading rooms…",
   "statusWaiting": "Waiting...",
@@ -14,5 +17,8 @@
   "youHaveChosen": "You have chosen",
   "randomCharacter": "Random character",
   "errPleaseEnterUsername": "Please enter a username.",
+  "errRoomNameTooShort": "Room name must be at least 3 characters.",
+  "errRoomNameExists": "A room with this name already exists.",
+  "errNoRandomRoomNames": "No random room names available — please enter one yourself.",
   "errTryAgain": "Something went wrong. Please try again."
 }

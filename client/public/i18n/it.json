@@ -1,5 +1,8 @@
 {
   "gameLobby": "Sala di gioco",
+  "roomName": "Nome stanza",
+  "randomName": "Nome casuale",
+  "createRoom": "Crea stanza",
   "noRoomsTitle": "Ancora nessuna stanza",
   "loadingRooms": "Caricamento delle stanze…",
   "statusWaiting": "In attesa...",
@@ -14,5 +17,8 @@
   "youHaveChosen": "Hai scelto",
   "randomCharacter": "Personaggio casuale",
   "errPleaseEnterUsername": "Inserisci un nome utente.",
+  "errRoomNameTooShort": "Il nome della stanza deve contenere almeno 3 caratteri.",
+  "errRoomNameExists": "Esiste già una stanza con questo nome.",
+  "errNoRandomRoomNames": "Nessun nome di stanza casuale disponibile — inseriscine uno tu.",
   "errTryAgain": "Qualcosa è andato storto. Riprova."
 }

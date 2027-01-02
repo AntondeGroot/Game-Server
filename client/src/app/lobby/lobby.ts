@@ -1,13 +1,14 @@
 import { Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
+import { CreateRoom } from '../create-room/create-room';
 import { LanguageSelector } from '../language/language-selector';
 import { LobbyGamesService } from './lobby-games.service';
 import { LobbyRoomsService } from './lobby-rooms.service';
 import { RoomStatus } from '../../generated/model/models';
 
 @Component({
-  imports: [LanguageSelector, TranslatePipe],
+  imports: [CreateRoom, LanguageSelector, TranslatePipe],
   selector: 'app-lobby',
   templateUrl: './lobby.html',
 })
