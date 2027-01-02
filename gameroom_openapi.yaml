@@ -514,8 +514,12 @@ paths:
     get:
       summary: Follow one room
       description: |
-        Server-sent events. Each `message` event carries a `RoomStreamEvent` as JSON. A
-        `stream_closed` event with no data means the room was deleted.
+        Server-sent events. Each `room` event carries a `RoomStreamEvent` as JSON, with the room
+        as the caller sees it; the first one is sent straight away. A `stream_closed` event with
+        no data means the room was deleted.
+
+        Until the GWT client is gone, each `room` event is preceded by an unnamed `message`
+        event in GWT's own format. Other clients must ignore it.
       operationId: streamRoom
       tags: [rooms]
       # Code generators skip x-internal operations: a generated method cannot return a stream
@@ -528,7 +532,7 @@ paths:
             text/event-stream:
               schema:
                 type: string
-                description: The `data` line of each `message` event holds this JSON
+                description: The `data` line of each `room` event holds this JSON
                 contentMediaType: application/json
                 contentSchema:
                   $ref: "#/components/schemas/RoomStreamEvent"
@@ -1003,6 +1007,20 @@ components:
           type: boolean
           description: The sheet is for computer players and is not offered to people
 
+    ProblemCode:
+      type: string
+      description: |
+        Which rule was broken, so a client can explain it in the player's language. Left out
+        for problems that a working client doesn't cause.
+      enum:
+        - ROOM_NOT_FOUND
+        - ROOM_FULL
+        - GAME_STARTED
+        - WRONG_PASSWORD
+        - PICTURE_TAKEN
+        - ROOM_NAME_TAKEN
+        - ROOM_NAME_TOO_SHORT
+
     Problem:
       type: object
       description: An error, as RFC 9457 problem details (Spring's ProblemDetail)
@@ -1015,6 +1033,8 @@ components:
           type: integer
         detail:
           type: string
-          description: A message that can be shown to the player
+          description: A message that can be shown to the player, in English
+        code:
+          $ref: "#/components/schemas/ProblemCode"
         instance:
           type: string

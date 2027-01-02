@@ -18,3 +18,10 @@
     <p class="problem" role="alert">{{ text | translate }}</p>
   }
 </form>
+@if (waitingForLeave(); as waiting) {
+  <app-leave-room-dialog
+    [room]="waiting.current"
+    (confirmed)="open(waiting.name)"
+    (cancelled)="waitingForLeave.set(undefined)"
+  />
+}

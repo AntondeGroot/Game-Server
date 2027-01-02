@@ -1,9 +1,10 @@
 package ADG.services;
 
+import static ADG.generated.model.ProblemCodeDto.ROOM_NAME_TAKEN;
+import static ADG.generated.model.ProblemCodeDto.ROOM_NAME_TOO_SHORT;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.CONFLICT;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
-import static org.springframework.http.HttpStatus.NOT_FOUND;
 
 import ADG.Lobby.GameStatus;
 import ADG.Lobby.Room;
@@ -57,7 +58,7 @@ public class RoomManager {
     public synchronized Room lobbyRoom(String roomId) {
         return findRoom(roomId)
                 .filter(r -> r.getStatus() != GameStatus.PENDING)
-                .orElseThrow(() -> roomNotFound(roomId));
+                .orElseThrow(() -> Refusal.roomNotFound(roomId));
     }
 
     /**
@@ -124,7 +125,7 @@ public class RoomManager {
 
     /** Deletes the room; only its host or an admin may. */
     public synchronized void deleteRoom(String roomId, String callerId, boolean callerIsAdmin) {
-        if (callerIsAdmin) findRoom(roomId).orElseThrow(() -> roomNotFound(roomId));
+        if (callerIsAdmin) findRoom(roomId).orElseThrow(() -> Refusal.roomNotFound(roomId));
         else hostedRoom(roomId, callerId);
         closeRoom(roomId);
     }
@@ -144,7 +145,7 @@ public class RoomManager {
      * and so may anyone when the room's settings allow it.
      */
     public synchronized Room selectGame(String roomId, String callerId, String gameId) {
-        Room room = findRoom(roomId).orElseThrow(() -> roomNotFound(roomId));
+        Room room = findRoom(roomId).orElseThrow(() -> Refusal.roomNotFound(roomId));
         if (!room.getCreatedByUserId().equals(callerId) && !room.isAnyPlayerCanSelectGame()) {
             throw new ResponseStatusException(FORBIDDEN, "Only the host can choose the game.");
         }
@@ -166,7 +167,7 @@ public class RoomManager {
      * settings allow it.
      */
     public synchronized Room setGameOptions(String roomId, String callerId, Map<String, String> options) {
-        Room room = findRoom(roomId).orElseThrow(() -> roomNotFound(roomId));
+        Room room = findRoom(roomId).orElseThrow(() -> Refusal.roomNotFound(roomId));
         if (!room.getCreatedByUserId().equals(callerId) && !room.isAnyPlayerCanSetOptions()) {
             throw new ResponseStatusException(FORBIDDEN, "Only the host can change the game options.");
         }
@@ -217,7 +218,7 @@ public class RoomManager {
      * player becomes host if the host leaves, and the last player to leave deletes the room.
      */
     public synchronized void leaveRoom(String roomId, String playerId) {
-        Room room = findRoom(roomId).orElseThrow(() -> roomNotFound(roomId));
+        Room room = findRoom(roomId).orElseThrow(() -> Refusal.roomNotFound(roomId));
         // A room its GWT host is still setting up has no players yet; a stranger must not delete it.
         if (!room.getPlayerIds().contains(playerId)) return;
         if (room.getStatus() == GameStatus.PLAYING) {
@@ -246,7 +247,7 @@ public class RoomManager {
 
     /** The room, when the caller is its host. */
     private Room hostedRoom(String roomId, String callerId) {
-        Room room = findRoom(roomId).orElseThrow(() -> roomNotFound(roomId));
+        Room room = findRoom(roomId).orElseThrow(() -> Refusal.roomNotFound(roomId));
         if (!room.getCreatedByUserId().equals(callerId)) {
             throw new ResponseStatusException(FORBIDDEN, "Only the host can do this.");
         }
@@ -273,12 +274,12 @@ public class RoomManager {
 
     private void checkName(String name) {
         if (name.isBlank() || name.trim().length() < MIN_NAME_LENGTH) {
-            throw new ResponseStatusException(BAD_REQUEST, "Room name must be at least 3 characters.");
+            throw new Refusal(BAD_REQUEST, ROOM_NAME_TOO_SHORT, "Room name must be at least 3 characters.");
         }
         boolean nameAlreadyExists = roomStore.rooms.stream()
                 .anyMatch(r -> r.getName().equalsIgnoreCase(name.trim()));
         if (nameAlreadyExists) {
-            throw new ResponseStatusException(CONFLICT, "A room with this name already exists.");
+            throw new Refusal(CONFLICT, ROOM_NAME_TAKEN, "A room with this name already exists.");
         }
     }
 
@@ -290,9 +291,5 @@ public class RoomManager {
         return roomStore.rooms.stream()
                 .filter(r -> r.getPlayerIds().contains(playerId) && r.getStatus() != GameStatus.PLAYING)
                 .findFirst();
-    }
-
-    private static ResponseStatusException roomNotFound(String roomId) {
-        return new ResponseStatusException(NOT_FOUND, "There is no room " + roomId + ".");
     }
 }

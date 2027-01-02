@@ -11,6 +11,7 @@ import { CreateRoomRequest, Room, RoomSummary } from '../../generated/model/mode
 import en from '../../../public/i18n/en.json';
 import { routes } from '../app.routes';
 import { LobbyRoomsService } from '../lobby/lobby-rooms.service';
+import { RoomStreamService } from '../room-stream/room-stream.service';
 
 /** The fake server's answers to the calls the create-room form makes. */
 interface FakeServer {
@@ -48,6 +49,7 @@ async function openLobby(
       { provide: RoomsService, useValue: server },
       { provide: LobbyRoomsService, useValue: { rooms: () => of(openRooms) } },
       { provide: GamesService, useValue: { getGames: () => NEVER } },
+      { provide: RoomStreamService, useValue: { follow: () => NEVER } },
       // Character selection, which opens once the room exists.
       { provide: PlayersService, useValue: { getSpriteSheets: () => NEVER } },
     ],

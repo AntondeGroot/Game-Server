@@ -1,5 +1,9 @@
 package ADG.services;
 
+import static ADG.generated.model.ProblemCodeDto.GAME_STARTED;
+import static ADG.generated.model.ProblemCodeDto.PICTURE_TAKEN;
+import static ADG.generated.model.ProblemCodeDto.ROOM_FULL;
+import static ADG.generated.model.ProblemCodeDto.WRONG_PASSWORD;
 import static org.springframework.http.HttpStatus.BAD_REQUEST;
 import static org.springframework.http.HttpStatus.CONFLICT;
 import static org.springframework.http.HttpStatus.FORBIDDEN;
@@ -16,13 +20,13 @@ final class RoomEntryRules {
     /** A newcomer needs a room that is not playing or full, and its password unless they are an admin. */
     static void checkCanEnter(Room room, String password, boolean callerIsAdmin) {
         if (room.getStatus() == GameStatus.PLAYING) {
-            throw new ResponseStatusException(CONFLICT, "The game in this room has already started.");
+            throw new Refusal(CONFLICT, GAME_STARTED, "The game in this room has already started.");
         }
         if (room.getStatus() == GameStatus.FULL) {
-            throw new ResponseStatusException(CONFLICT, "This room is full.");
+            throw new Refusal(CONFLICT, ROOM_FULL, "This room is full.");
         }
         if (room.hasPassword() && !callerIsAdmin && !RoomPasswords.matches(room.getRoomPassword(), password)) {
-            throw new ResponseStatusException(FORBIDDEN, "The password is wrong.");
+            throw new Refusal(FORBIDDEN, WRONG_PASSWORD, "The password is wrong.");
         }
     }
 
@@ -42,7 +46,7 @@ final class RoomEntryRules {
         boolean taken = room.getPlayerProfiles().entrySet().stream()
                 .anyMatch(e -> !e.getKey().equals(playerId) && e.getValue().equals(profileId));
         if (taken) {
-            throw new ResponseStatusException(CONFLICT, "Another player already has this picture.");
+            throw new Refusal(CONFLICT, PICTURE_TAKEN, "Another player already has this picture.");
         }
     }
 }

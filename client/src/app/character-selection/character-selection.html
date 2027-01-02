@@ -37,6 +37,7 @@
           name="picture"
           [value]="picture.number"
           [attr.aria-label]="picture.number + 1"
+          [disabled]="taken().has(picture.number)"
           [checked]="picture === chosenPicture()"
           (click)="toggle(picture)"
           (keyup.space)="toggleOffWithSpace(picture, $event)"
@@ -51,7 +52,7 @@
     }
   </fieldset>
   @if (problem(); as text) {
-    <p class="problem" role="alert">{{ text }}</p>
+    <p class="problem" role="alert">{{ text | translate }}</p>
   }
   <button type="button" class="back-to-lobby" (click)="backToLobby()">
     {{ 'backToLobby' | translate }}
