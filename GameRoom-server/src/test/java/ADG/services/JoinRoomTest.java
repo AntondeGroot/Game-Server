@@ -91,6 +91,61 @@ class JoinRoomTest {
     }
 
     @Test
+    void aVisitorCanCheckThePasswordBeforeJoining() throws Exception {
+        mockMvc.perform(post("/rooms/" + roomId + "/password/check")
+                        .cookie(GUEST)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"password": " open  sesame "}"""))
+                .andExpect(status().isNoContent());
+
+        mockMvc.perform(post("/rooms/" + roomId + "/password/check")
+                        .cookie(GUEST)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"password": "close sesame"}"""))
+                .andExpect(status().isForbidden())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail", is("The password is wrong.")));
+
+        mockMvc.perform(get("/rooms/" + roomId).cookie(HOST)) // checking is not joining
+                .andExpect(jsonPath("$.players[*].id", contains("host-1")));
+    }
+
+    @Test
+    void checkingThePasswordOfAFullRoomIsAConflict() throws Exception {
+        roomStore.rooms.getFirst().setMaxPlayers(2);
+        mockMvc.perform(put("/rooms/" + roomId + "/players/guest-1")
+                        .cookie(GUEST)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name": "Bob", "profileId": "5", "password": "open sesame"}"""))
+                .andExpect(jsonPath("$.status", is("FULL")));
+
+        mockMvc.perform(post("/rooms/" + roomId + "/password/check")
+                        .cookie(new Cookie("playerid", "guest-2"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"password": "open sesame"}"""))
+                .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.detail", is("This room is full.")));
+    }
+
+    @Test
+    void aLoggedInAdminPassesThePasswordCheckWithAnyPassword() throws Exception {
+        // admin:test matches the BCrypt hash in test/resources/application.yaml.
+        String adminAuth = "Basic " + Base64.getEncoder().encodeToString("admin:test".getBytes());
+        mockMvc.perform(post("/rooms/" + roomId + "/password/check")
+                        .cookie(new Cookie("playerid", "admin-player"))
+                        .header("Authorization", adminAuth)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"password": "no idea"}"""))
+                .andExpect(status().isNoContent());
+    }
+
+    @Test
     void aLoggedInAdminJoinsALockedRoomWithoutThePassword() throws Exception {
         // admin:test matches the BCrypt hash in test/resources/application.yaml.
         String adminAuth = "Basic " + Base64.getEncoder().encodeToString("admin:test".getBytes());

@@ -192,6 +192,43 @@ paths:
         "404":
           $ref: "#/components/responses/NotFound"
 
+  /rooms/{roomId}/password/check:
+    parameters:
+      - $ref: "#/components/parameters/roomId"
+    post:
+      summary: Check whether you could join with this password
+      description: |
+        Lets a player find out before choosing a name and picture. It follows the rules for
+        joining: capitals and spaces don't count, and a logged-in admin gets in with any password.
+        It does not reserve a place; joining checks everything again.
+      operationId: checkRoomPassword
+      tags: [rooms]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RoomPassword"
+      responses:
+        "204":
+          description: The player can join with this password
+        "400":
+          $ref: "#/components/responses/BadRequest"
+        "403":
+          description: The password is wrong
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+        "404":
+          $ref: "#/components/responses/NotFound"
+        "409":
+          description: The room is full or playing
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/Problem"
+
   /rooms/{roomId}/players/{playerId}:
     parameters:
       - $ref: "#/components/parameters/roomId"

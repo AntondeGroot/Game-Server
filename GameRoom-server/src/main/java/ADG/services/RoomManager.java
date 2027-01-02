@@ -108,6 +108,11 @@ public class RoomManager {
         return room;
     }
 
+    /** Whether a newcomer could join with this password; throws the reason when they can't. */
+    public synchronized void checkCanEnter(String roomId, String password, boolean callerIsAdmin) {
+        RoomEntryRules.checkCanEnter(lobbyRoom(roomId), password, callerIsAdmin);
+    }
+
     /** The GWT flow: the room stays out of the lobby until its host joins and publishes it. */
     public synchronized Room addPendingRoom(Room room) {
         checkName(room.getName());
