@@ -1,23 +1,39 @@
-<form class="create-room-form" (submit)="create($event)">
-  <label for="room-name">{{ 'roomName' | translate }}</label>
-  <input
-    #nameField
-    id="room-name"
-    class="room-name"
-    type="text"
-    maxlength="25"
-    autocomplete="off"
-    [value]="name()"
-    (input)="name.set(nameField.value)"
-  />
-  <button type="button" class="random-name" (click)="suggestName()">
-    {{ 'randomName' | translate }}
-  </button>
-  <button type="submit" class="create-room">{{ 'createRoom' | translate }}</button>
-  @if (problem(); as text) {
-    <p class="problem" role="alert">{{ text | translate }}</p>
-  }
-</form>
+<section class="create-room-card" [class.open]="unfolded()">
+  <!-- The form only folds on phones, so wide screens get a plain heading. -->
+  <h2>
+    <span class="plain">{{ 'createARoom' | translate }}</span>
+    <button
+      type="button"
+      class="fold"
+      [attr.aria-expanded]="unfolded()"
+      (click)="unfolded.set(!unfolded())"
+    >
+      {{ 'createARoom' | translate }}
+    </button>
+  </h2>
+  <form class="create-room-form" (submit)="create($event)">
+    <label for="room-name">{{ 'roomName' | translate }}</label>
+    <input
+      #nameField
+      id="room-name"
+      class="room-name"
+      type="text"
+      maxlength="25"
+      autocomplete="off"
+      data-lpignore="true"
+      data-1p-ignore="true"
+      [value]="name()"
+      (input)="name.set(nameField.value)"
+    />
+    <button type="button" class="random-name secondary-button" (click)="suggestName()">
+      🎲 {{ 'randomName' | translate }}
+    </button>
+    @if (problem(); as text) {
+      <p class="problem" role="alert">{{ text | translate }}</p>
+    }
+    <button type="submit" class="create-room primary-button">{{ 'createRoom' | translate }}</button>
+  </form>
+</section>
 @if (waitingForLeave(); as waiting) {
   <app-leave-room-dialog
     [room]="waiting.current"

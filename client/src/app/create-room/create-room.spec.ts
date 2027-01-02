@@ -148,6 +148,19 @@ describe('CreateRoom', () => {
     expect(createRoom).not.toHaveBeenCalled();
   });
 
+  it('folds open and closed with its heading, which phones need for space', async () => {
+    const page = await openLobby({});
+    const fold = () => page.querySelector('.create-room-card button.fold');
+    expect(fold()?.textContent?.trim()).toBe('Create a Room');
+    expect(fold()?.getAttribute('aria-expanded')).toBe('false');
+
+    await click(page, 'button.fold');
+    expect(fold()?.getAttribute('aria-expanded')).toBe('true');
+
+    await click(page, 'button.fold');
+    expect(fold()?.getAttribute('aria-expanded')).toBe('false');
+  });
+
   const TRY_AGAIN = 'Something went wrong. Please try again.';
   const ENTER_ONE = 'No random room names available — please enter one yourself.';
 

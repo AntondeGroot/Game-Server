@@ -108,6 +108,13 @@ describe('Lobby', () => {
     expect(page.textContent).toContain('No rooms yet');
   });
 
+  it('hides the server’s demo room from players, as GWT does', async () => {
+    const page = await renderLobby([room({ name: 'Test Room' })]);
+
+    expect(page.textContent).not.toContain('Test Room');
+    expect(page.textContent).toContain('No rooms yet');
+  });
+
   it('says it is loading until the first rooms arrive', async () => {
     const page = await renderLobbyWith(NEVER);
 

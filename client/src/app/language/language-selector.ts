@@ -5,6 +5,7 @@ import { LanguageService } from './language.service';
 @Component({
   imports: [TranslatePipe],
   selector: 'app-language-selector',
+  styleUrl: './language-selector.scss',
   templateUrl: './language-selector.html',
 })
 export class LanguageSelector {

@@ -21,6 +21,8 @@ export class CreateRoom {
   /** The rooms in the lobby, so a random name can be one that isn't taken. */
   readonly openRooms = input<RoomSummary[]>([]);
   readonly name = signal('');
+  /** Whether the form shows on a phone; on wider screens it always does. */
+  readonly unfolded = signal(false);
 
   /**
    * What went wrong: a translation key, so the text follows the chosen language, or the server's

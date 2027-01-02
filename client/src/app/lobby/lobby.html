@@ -1,30 +1,11 @@
-<main class="lobby">
-  <app-language-selector />
+<main class="lobby page">
   <h1>{{ 'gameLobby' | translate }}</h1>
-  <app-create-room [openRooms]="rooms() ?? []" />
-  <ul class="room-list">
-    @if (rooms(); as roomList) {
-      @for (room of roomList; track room.id) {
-        <li>
-          <div class="room-cell-name">{{ room.name }}</div>
-          <div class="room-cell-game">{{ gameName(room.gameId) }}</div>
-          <div class="room-cell-players">{{ room.playerCount }} / {{ room.maxPlayers }}</div>
-          <div class="room-cell-status" [class]="'status-' + room.status.toLowerCase()">
-            {{ room.hasPassword ? '🔑 ' : '' }}{{ statusKeys[room.status] | translate }}
-          </div>
-          <div class="room-cell-action">
-            @if (actionKey(room); as key) {
-              <button type="button" (click)="enter(room)">{{ key | translate }}</button>
-            }
-          </div>
-        </li>
-      } @empty {
-        <li>{{ 'noRoomsTitle' | translate }}</li>
-      }
-    } @else {
-      <li>{{ 'loadingRooms' | translate }}</li>
-    }
-  </ul>
+  <div class="column">
+    <app-language-selector />
+    <app-create-room [openRooms]="rooms() ?? []" />
+    <h2>{{ 'availableRooms' | translate }}</h2>
+    <app-room-list [rooms]="listedRooms()" [games]="games()" (entered)="enter($event)" />
+  </div>
   @if (roomSwitch(); as change) {
     <app-leave-room-dialog
       [room]="change.from"
