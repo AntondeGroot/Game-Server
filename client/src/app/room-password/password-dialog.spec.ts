@@ -11,6 +11,7 @@ import { JoinRoomRequest, RoomPassword, RoomSummary } from '../../generated/mode
 import en from '../../../public/i18n/en.json';
 import { routes } from '../app.routes';
 import { LobbyRoomsService } from '../lobby/lobby-rooms.service';
+import { RoomStreamService } from '../room-stream/room-stream.service';
 
 /** The fake server's answers to the calls these tests make. */
 interface FakeServer {
@@ -58,6 +59,7 @@ async function openLobby(
       { provide: PlayersService, useValue: { ...server, getSpriteSheets: () => of([SHEET]) } },
       { provide: LobbyRoomsService, useValue: { rooms: () => of([vault]) } },
       { provide: GamesService, useValue: { getGames: () => NEVER } },
+      { provide: RoomStreamService, useValue: { follow: () => NEVER } },
     ],
   });
   const translate = TestBed.inject(TranslateService);

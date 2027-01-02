@@ -23,6 +23,7 @@
   "youHaveChosen": "You have chosen",
   "randomCharacter": "Random character",
   "errPleaseEnterUsername": "Please enter a username.",
+  "errProfileTaken": "Your selected profile was taken by another player.",
   "errRoomNameTooShort": "Room name must be at least 3 characters.",
   "errRoomNameExists": "A room with this name already exists.",
   "errNoRandomRoomNames": "No random room names available — please enter one yourself.",

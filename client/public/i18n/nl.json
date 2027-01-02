@@ -23,6 +23,7 @@
   "youHaveChosen": "Je hebt gekozen",
   "randomCharacter": "Willekeurig karakter",
   "errPleaseEnterUsername": "Voer een gebruikersnaam in.",
+  "errProfileTaken": "Je geselecteerde profiel is door een andere speler overgenomen.",
   "errRoomNameTooShort": "Kamernaam moet minimaal 3 tekens bevatten.",
   "errRoomNameExists": "Een kamer met deze naam bestaat al.",
   "errNoRandomRoomNames": "Geen willekeurige kamernamen beschikbaar — voer er zelf een in.",

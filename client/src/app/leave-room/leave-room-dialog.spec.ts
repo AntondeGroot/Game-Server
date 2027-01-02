@@ -10,6 +10,7 @@ import { CreateRoomRequest, Room, RoomSummary } from '../../generated/model/mode
 import en from '../../../public/i18n/en.json';
 import { routes } from '../app.routes';
 import { LobbyRoomsService } from '../lobby/lobby-rooms.service';
+import { RoomStreamService } from '../room-stream/room-stream.service';
 
 type CreateRoomCall = (body: CreateRoomRequest) => Observable<Pick<Room, 'id'>>;
 
@@ -42,6 +43,7 @@ async function openLobby(
       { provide: PlayersService, useValue: { getSpriteSheets: () => NEVER } },
       { provide: LobbyRoomsService, useValue: { rooms: () => of(rooms) } },
       { provide: GamesService, useValue: { getGames: () => NEVER } },
+      { provide: RoomStreamService, useValue: { follow: () => NEVER } },
     ],
   });
   const translate = TestBed.inject(TranslateService);

@@ -78,6 +78,7 @@
               "src/generated/**",
               "src/main.ts",
               "src/test-setup.ts",
+              "src/testing/**",
               "**/*.spec.ts"
             ],
             "coverageThresholds": {

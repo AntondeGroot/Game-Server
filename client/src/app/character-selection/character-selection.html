@@ -37,6 +37,7 @@
           name="picture"
           [value]="picture.number"
           [attr.aria-label]="picture.number + 1"
+          [disabled]="taken().has(picture.number)"
           [checked]="picture === chosenPicture()"
           (click)="toggle(picture)"
           (keyup.space)="toggleOffWithSpace(picture, $event)"

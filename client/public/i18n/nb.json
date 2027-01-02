@@ -23,6 +23,7 @@
   "youHaveChosen": "Du har valgt",
   "randomCharacter": "Tilfeldig karakter",
   "errPleaseEnterUsername": "Skriv inn et brukernavn.",
+  "errProfileTaken": "Den valgte profilen ble tatt av en annen spiller.",
   "errRoomNameTooShort": "Romnavnet må ha minst 3 tegn.",
   "errRoomNameExists": "Et rom med dette navnet finnes allerede.",
   "errNoRandomRoomNames": "Ingen tilfeldige romnavn tilgjengelig — vennligst skriv inn et selv.",

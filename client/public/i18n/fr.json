@@ -23,6 +23,7 @@
   "youHaveChosen": "Vous avez choisi",
   "randomCharacter": "Personnage aléatoire",
   "errPleaseEnterUsername": "Veuillez entrer un nom d'utilisateur.",
+  "errProfileTaken": "Votre profil sélectionné a été pris par un autre joueur.",
   "errRoomNameTooShort": "Le nom de la salle doit comporter au moins 3 caractères.",
   "errRoomNameExists": "Une salle avec ce nom existe déjà.",
   "errNoRandomRoomNames": "Aucun nom de salle aléatoire disponible — veuillez en saisir un vous-même.",
