@@ -17,6 +17,7 @@
   "selectProfilePicture": "Seleziona la tua foto profilo",
   "confirm": "Conferma",
   "cancel": "Annulla",
+  "confirmLeaveRoom": "Sei nella stanza «{{room}}». Puoi stare in una sola stanza alla volta, quindi la lascerai. Continuare?",
   "enterPasswordPrompt": "Inserisci la password della stanza",
   "wrongPassword": "Password errata — riprova.",
   "youHaveChosen": "Hai scelto",

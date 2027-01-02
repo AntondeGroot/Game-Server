@@ -17,6 +17,7 @@
   "selectProfilePicture": "Choisissez votre photo de profil",
   "confirm": "Confirmer",
   "cancel": "Annuler",
+  "confirmLeaveRoom": "Vous êtes dans la salle « {{room}} ». Vous ne pouvez être que dans une salle à la fois, donc vous la quitterez. Continuer ?",
   "enterPasswordPrompt": "Entrez le mot de passe de la salle",
   "wrongPassword": "Mot de passe incorrect — veuillez réessayer.",
   "youHaveChosen": "Vous avez choisi",

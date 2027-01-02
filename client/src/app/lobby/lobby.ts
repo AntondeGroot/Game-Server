@@ -4,13 +4,15 @@ import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { CreateRoom } from '../create-room/create-room';
 import { LanguageSelector } from '../language/language-selector';
+import { roomToLeave } from '../leave-room/current-room.util';
+import { LeaveRoomDialog } from '../leave-room/leave-room-dialog';
 import { PasswordDialog } from '../room-password/password-dialog';
 import { LobbyGamesService } from './lobby-games.service';
 import { LobbyRoomsService } from './lobby-rooms.service';
 import { RoomStatus, RoomSummary } from '../../generated/model/models';
 
 @Component({
-  imports: [CreateRoom, LanguageSelector, PasswordDialog, TranslatePipe],
+  imports: [CreateRoom, LanguageSelector, LeaveRoomDialog, PasswordDialog, TranslatePipe],
   selector: 'app-lobby',
   templateUrl: './lobby.html',
 })
@@ -20,6 +22,9 @@ export class Lobby {
   private readonly gamesService = inject(LobbyGamesService);
   readonly rooms = toSignal(this.roomsService.rooms());
   private readonly games = toSignal(this.gamesService.games(), { initialValue: [] });
+  /** The switch to another room that the player has to confirm first. */
+  readonly roomSwitch = signal<{ from: RoomSummary; to: RoomSummary } | undefined>(undefined);
+
   /** The room whose password the player has to enter first. */
   readonly lockedRoom = signal<RoomSummary | undefined>(undefined);
 
@@ -43,10 +48,16 @@ export class Lobby {
     return room.status === 'WAITING' ? 'join' : undefined;
   }
 
-  /** Goes to character selection, after the password if the room has one. */
+  /** Goes to character selection, after a question when the player is in another room. */
   enter(room: RoomSummary): void {
-    if (room.hasPassword && !room.joined) this.lockedRoom.set(room);
-    else this.chooseCharacter(room);
+    const current = room.joined ? undefined : roomToLeave(this.rooms() ?? []);
+    if (current) this.roomSwitch.set({ from: current, to: room });
+    else this.enterUnlocked(room);
+  }
+
+  confirmSwitch(room: RoomSummary): void {
+    this.roomSwitch.set(undefined);
+    this.enterUnlocked(room);
   }
 
   /**
@@ -56,5 +67,11 @@ export class Lobby {
   chooseCharacter(room: RoomSummary): void {
     const queryParams = room.joined ? { rejoin: true } : {};
     void this.router.navigate(['/join', room.id], { queryParams });
+  }
+
+  /** Goes to character selection, after the password if the room has one. */
+  private enterUnlocked(room: RoomSummary): void {
+    if (room.hasPassword && !room.joined) this.lockedRoom.set(room);
+    else this.chooseCharacter(room);
   }
 }

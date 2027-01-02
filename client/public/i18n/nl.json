@@ -17,6 +17,7 @@
   "selectProfilePicture": "Selecteer je profielfoto",
   "confirm": "Bevestigen",
   "cancel": "Annuleren",
+  "confirmLeaveRoom": "Je bent in kamer ‘{{room}}’. Je kunt maar in één kamer tegelijk zijn, dus je verlaat deze kamer. Doorgaan?",
   "enterPasswordPrompt": "Voer het kamer wachtwoord in",
   "wrongPassword": "Verkeerd wachtwoord — probeer het opnieuw.",
   "youHaveChosen": "Je hebt gekozen",

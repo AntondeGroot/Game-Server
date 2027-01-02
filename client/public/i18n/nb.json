@@ -17,6 +17,7 @@
   "selectProfilePicture": "Velg profilbilde ditt",
   "confirm": "Bekreft",
   "cancel": "Avbryt",
+  "confirmLeaveRoom": "Du er i rommet «{{room}}». Du kan bare være i ett rom om gangen, så du forlater det. Vil du fortsette?",
   "enterPasswordPrompt": "Skriv inn romspassordet",
   "wrongPassword": "Feil passord — prøv igjen.",
   "youHaveChosen": "Du har valgt",

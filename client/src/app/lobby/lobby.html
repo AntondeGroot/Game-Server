@@ -25,6 +25,13 @@
       <li>{{ 'loadingRooms' | translate }}</li>
     }
   </ul>
+  @if (roomSwitch(); as change) {
+    <app-leave-room-dialog
+      [room]="change.from"
+      (confirmed)="confirmSwitch(change.to)"
+      (cancelled)="roomSwitch.set(undefined)"
+    />
+  }
   @if (lockedRoom(); as room) {
     <app-password-dialog
       [room]="room"

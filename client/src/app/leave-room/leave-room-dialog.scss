@@ -1,0 +1,14 @@
+@use '../modal/actions';
+
+p {
+  margin: 0 0 22px;
+  font-size: 15px;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+
+.leave {
+  color: #f5f3ff;
+  background: linear-gradient(145deg, #a78bfa, #7c3aed);
+  border-color: #6d28d9;
+}
