@@ -25,4 +25,11 @@
       <li>{{ 'loadingRooms' | translate }}</li>
     }
   </ul>
+  @if (lockedRoom(); as room) {
+    <app-password-dialog
+      [room]="room"
+      (accepted)="chooseCharacter(room)"
+      (cancelled)="lockedRoom.set(undefined)"
+    />
+  }
 </main>
