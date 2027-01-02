@@ -666,7 +666,7 @@ components:
     RoomSummary:
       type: object
       description: What the lobby shows of a room. Never contains the password.
-      required: [id, name, status, playerCount, maxPlayers, hasPassword]
+      required: [id, name, status, playerCount, maxPlayers, hasPassword, joined]
       properties:
         id:
           type: string
@@ -685,6 +685,9 @@ components:
           minimum: 1
         hasPassword:
           type: boolean
+        joined:
+          type: boolean
+          description: Whether the caller, known by the `playerid` cookie, is in the room
 
     Room:
       type: object

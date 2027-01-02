@@ -2,6 +2,7 @@ package ADG.services;
 
 import ADG.Lobby.GameStatus;
 import ADG.Lobby.Room;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
@@ -22,19 +23,19 @@ class LobbySseController {
     private RoomStore roomStore;
 
     @GetMapping(value = "/lobby/stream", produces = MediaType.TEXT_EVENT_STREAM_VALUE)
-    SseEmitter stream(HttpServletResponse response) {
+    SseEmitter stream(HttpServletRequest request, HttpServletResponse response) {
         response.setHeader("X-Accel-Buffering", "no");
 
         List<Room> visible = roomStore.rooms.stream()
                 .filter(r -> r.getStatus() != GameStatus.PENDING)
                 .collect(Collectors.toList());
 
-        SseEmitter emitter = registry.subscribe();
+        LobbySseRegistry.Subscriber subscriber = registry.subscribe(ClientCookies.playerId(request));
         try {
-            registry.send(emitter, visible);
+            registry.send(subscriber, visible);
         } catch (Exception e) {
-            emitter.completeWithError(e);
+            subscriber.emitter().completeWithError(e);
         }
-        return emitter;
+        return subscriber.emitter();
     }
 }

@@ -99,8 +99,25 @@ class LobbySseControllerTest {
             // Strict: an extra field, such as the password or the player ids, fails too.
             JSONAssert.assertEquals("""
                     [{"id": "room-1", "name": "Kitchen", "status": "WAITING", "playerCount": 1,
-                      "maxPlayers": 4, "hasPassword": true, "gameId": "tock"}]
+                      "maxPlayers": 4, "hasPassword": true, "gameId": "tock", "joined": false}]
                     """, nextRoomsEvent(reader), JSONCompareMode.STRICT);
+        }
+        conn.disconnect();
+    }
+
+    @Test
+    void initialRoomsEventTellsWhichRoomIsYours() throws Exception {
+        Room annsRoom = buildRoom("Kitchen", GameStatus.WAITING);
+        annsRoom.addPlayer("ann");
+        Room bobsRoom = buildRoom("Attic", GameStatus.WAITING);
+        bobsRoom.addPlayer("bob");
+        roomStore.rooms.addAll(List.of(annsRoom, bobsRoom));
+
+        HttpURLConnection conn = openSse("/lobby/stream", "ann");
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
+            JSONAssert.assertEquals("""
+                    [{"name": "Kitchen", "joined": true}, {"name": "Attic", "joined": false}]
+                    """, nextRoomsEvent(reader), JSONCompareMode.LENIENT);
         }
         conn.disconnect();
     }
@@ -136,18 +153,44 @@ class LobbySseControllerTest {
 
             JSONAssert.assertEquals("""
                     [{"id": "room-2", "name": "New Room", "status": "WAITING", "playerCount": 0,
-                      "maxPlayers": 4, "hasPassword": false, "gameId": "tock"}]
+                      "maxPlayers": 4, "hasPassword": false, "gameId": "tock", "joined": false}]
                     """, nextRoomsEvent(reader), JSONCompareMode.STRICT);
         }
         conn.disconnect();
     }
 
+    @Test
+    void emitTellsEachSubscriberWhichRoomIsTheirs() throws Exception {
+        HttpURLConnection ann = openSse("/lobby/stream", "ann");
+        HttpURLConnection bob = openSse("/lobby/stream", "bob");
+        try (BufferedReader annReader = new BufferedReader(new InputStreamReader(ann.getInputStream()));
+                BufferedReader bobReader = new BufferedReader(new InputStreamReader(bob.getInputStream()))) {
+            nextRoomsEvent(annReader);
+            nextRoomsEvent(bobReader);
+
+            Room annsRoom = buildRoom("Ann's room", GameStatus.WAITING);
+            annsRoom.addPlayer("ann");
+            lobbySseRegistry.emit(List.of(annsRoom));
+
+            JSONAssert.assertEquals("[{\"joined\": true}]", nextRoomsEvent(annReader), JSONCompareMode.LENIENT);
+            JSONAssert.assertEquals("[{\"joined\": false}]", nextRoomsEvent(bobReader), JSONCompareMode.LENIENT);
+        }
+        ann.disconnect();
+        bob.disconnect();
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────────
 
+    /** Opens the stream as a visitor without a playerid cookie. */
     private HttpURLConnection openSse(String path) throws Exception {
+        return openSse(path, null);
+    }
+
+    private HttpURLConnection openSse(String path, String playerId) throws Exception {
         URL url = new URL("http://localhost:" + port + path);
         HttpURLConnection conn = (HttpURLConnection) url.openConnection();
         conn.setRequestProperty("Accept", "text/event-stream");
+        if (playerId != null) conn.setRequestProperty("Cookie", "playerid=" + playerId);
         conn.setConnectTimeout(5000);
         conn.setReadTimeout(5000);
         conn.connect();

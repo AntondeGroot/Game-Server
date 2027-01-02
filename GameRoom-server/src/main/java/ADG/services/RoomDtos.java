@@ -13,9 +13,11 @@ final class RoomDtos {
 
     private RoomDtos() {}
 
-    static RoomSummaryDto summary(Room room) {
+    /** The room in the lobby as {@code callerId} sees it; null is a visitor without a player id. */
+    static RoomSummaryDto summary(Room room, String callerId) {
+        boolean joined = callerId != null && room.getPlayerIds().contains(callerId);
         return new RoomSummaryDto(room.getId(), room.getName(), status(room),
-                room.getNrOfPlayers(), room.getMaxPlayers(), room.hasPassword())
+                room.getNrOfPlayers(), room.getMaxPlayers(), room.hasPassword(), joined)
                 .gameId(room.getGameId());
     }
 
