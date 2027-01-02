@@ -4,6 +4,8 @@ import ADG.Lobby.GameStatus;
 import ADG.Lobby.Room;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.skyscreamer.jsonassert.JSONAssert;
+import org.skyscreamer.jsonassert.JSONCompareMode;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
@@ -84,8 +86,8 @@ class RoomSseControllerTest {
         HttpURLConnection conn = openSse("/rooms/" + room.getId() + "/stream");
 
         try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
-            reader.readLine(); // data:{...}
-            reader.readLine(); // empty separator
+            nextRoomEvent(reader); // the last of the two initial events
+            reader.readLine(); // empty line
 
             room.addPlayer("player-1");
             room.addPlayerName("player-1", "Alice");
@@ -113,6 +115,49 @@ class RoomSseControllerTest {
         conn.disconnect();
     }
 
+    // ── room event: what the API spec promises ───────────────────────────────
+
+    @Test
+    void roomEventCarriesTheRoomWithoutThePasswordForAGuest() throws Exception {
+        Room room = protectedRoom("Zeta");
+
+        // Strict: an extra field, such as the password, fails too.
+        JSONAssert.assertEquals("""
+                {"room": {"id": "%s", "name": "Zeta", "hostId": "creator-1", "status": "WAITING",
+                          "players": [{"id": "creator-1", "name": "Ann", "profileId": "7"}],
+                          "gameId": "tock", "minPlayers": 2, "maxPlayers": 4,
+                          "uniqueProfilePics": true, "gameOptions": {}, "hasPassword": true,
+                          "embeddedSettings": false,
+                          "settings": {"anyPlayerCanSelectGame": false, "anyPlayerCanSetOptions": false}},
+                 "presentPlayerIds": ["guest"]}
+                """.formatted(room.getId()), firstRoomEvent(room, "guest"), JSONCompareMode.STRICT);
+    }
+
+    @Test
+    void roomEventTellsTheHostThePassword() throws Exception {
+        Room room = protectedRoom("Eta");
+
+        JSONAssert.assertEquals("""
+                {"room": {"password": "SECRET"}}
+                """, firstRoomEvent(room, "creator-1"), JSONCompareMode.LENIENT);
+    }
+
+    /** The spec has no word for such a room; its GWT host follows the unnamed events. */
+    @Test
+    void aRoomItsGwtHostIsStillSettingUpHasNoRoomEvent() throws Exception {
+        Room room = seedRoom("Theta");
+        room.setStatus(GameStatus.PENDING);
+        HttpURLConnection conn = openSse("/rooms/" + room.getId() + "/stream", "playerid=creator-1");
+
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
+            assertThat(reader.readLine()).startsWith("data:");
+            reader.readLine(); // empty line
+            sseRegistry.emit(room.getId(), room);
+            assertThat(reader.readLine()).startsWith("data:"); // still connected, and nothing in between
+        }
+        conn.disconnect();
+    }
+
     // ── helpers ──────────────────────────────────────────────────────────────
 
     private HttpURLConnection openSse(String path) throws Exception {
@@ -128,6 +173,38 @@ class RoomSseControllerTest {
         conn.setReadTimeout(5000);
         conn.connect();
         return conn;
+    }
+
+    /** The data of the first {@code room} event this player gets. */
+    private String firstRoomEvent(Room room, String playerId) throws Exception {
+        HttpURLConnection conn = openSse("/rooms/" + room.getId() + "/stream", "playerid=" + playerId);
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(conn.getInputStream()))) {
+            return nextRoomEvent(reader);
+        } finally {
+            conn.disconnect();
+        }
+    }
+
+    /** The data of the next {@code room} event; skips the unnamed ones meant for GWT. */
+    private String nextRoomEvent(BufferedReader reader) throws Exception {
+        String line = reader.readLine();
+        while (!"event:room".equals(line)) {
+            assertThat(line).as("the stream ended without a room event").isNotNull();
+            line = reader.readLine();
+        }
+        return reader.readLine().substring("data:".length());
+    }
+
+    /** A room with a password, whose host Ann has picture 7. */
+    private Room protectedRoom(String name) {
+        Room room = seedRoom(name);
+        room.setMinPlayers(2);
+        room.setMaxPlayers(4);
+        room.setRoomPassword("SECRET");
+        room.addPlayer("creator-1");
+        room.addPlayerName("creator-1", "Ann");
+        room.addPlayerProfile("creator-1", "7");
+        return room;
     }
 
     private Room seedRoom(String name) {

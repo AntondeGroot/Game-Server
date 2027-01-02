@@ -1,12 +1,15 @@
 package ADG.services;
 
+import ADG.Lobby.GameStatus;
 import ADG.Lobby.Room;
+import ADG.generated.model.RoomStreamEventDto;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 import org.springframework.web.servlet.mvc.method.annotation.SseEmitter;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -50,16 +53,29 @@ public class RoomSseRegistry {
     public void emit(String roomId, Room room) {
         List<SseEmitter> emitters = rooms.get(roomId);
         if (emitters == null) return;
-        RoomStreamEvent event = new RoomStreamEvent(room, presentPlayerIds(emitters));
+        Set<String> present = presentPlayerIds(emitters);
         List<SseEmitter> dead = new ArrayList<>();
         for (SseEmitter emitter : emitters) {
             try {
-                emitter.send(SseEmitter.event().data(event, MediaType.APPLICATION_JSON));
+                send(emitter, room, present);
             } catch (Exception e) {
                 dead.add(emitter);
             }
         }
         if (!dead.isEmpty()) prune(roomId, emitters, dead);
+    }
+
+    /**
+     * Sends the room twice: the unnamed event holds the full room GWT reads, the {@code room}
+     * event holds what the API spec describes, as this player sees it. The unnamed one goes when
+     * GWT does. A room its GWT host is still setting up is not in the spec, so it only gets that.
+     */
+    private void send(SseEmitter emitter, Room room, Set<String> present) throws IOException {
+        emitter.send(SseEmitter.event().data(new RoomStreamEvent(room, present), MediaType.APPLICATION_JSON));
+        if (room.getStatus() == GameStatus.PENDING) return;
+        RoomStreamEventDto event = new RoomStreamEventDto(
+                RoomDtos.detail(room, playerIdByEmitter.get(emitter)), List.copyOf(present));
+        emitter.send(SseEmitter.event().name("room").data(event, MediaType.APPLICATION_JSON));
     }
 
     public void emitClosed(String roomId) {
