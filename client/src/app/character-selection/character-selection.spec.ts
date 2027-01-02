@@ -14,6 +14,7 @@ import {
   SpriteSheet,
 } from '../../generated/model/models';
 import en from '../../../public/i18n/en.json';
+import nl from '../../../public/i18n/nl.json';
 import { routes } from '../app.routes';
 import { LobbyRoomsService } from '../lobby/lobby-rooms.service';
 import { RoomStreamService } from '../room-stream/room-stream.service';
@@ -92,6 +93,7 @@ async function openPage(address: string, answers: Partial<FakeServer> = {}): Pro
   });
   const translate = TestBed.inject(TranslateService);
   translate.setTranslation('en', en);
+  translate.setTranslation('nl', nl);
   translate.use('en');
 
   const harness = await RouterTestingHarness.create(address);
@@ -123,6 +125,7 @@ describe('CharacterSelection', () => {
     vi.restoreAllMocks();
     document.cookie = 'playerid=; path=/; max-age=0';
     document.cookie = 'username=; path=/; max-age=0';
+    document.cookie = 'language=; path=/; max-age=0';
   });
 
   it('opens at the join address of a room', async () => {
@@ -252,6 +255,21 @@ describe('CharacterSelection', () => {
 
     expect(page.querySelector('[role="alert"]')?.textContent).toBe('Please enter a username.');
     expect(joinRoom).not.toHaveBeenCalled();
+  });
+
+  it('switches its texts, and what went wrong, to the language you choose', async () => {
+    const page = await openPage('/join/room-1');
+    await click(page, 'button.confirm');
+    const selector = page.querySelector<HTMLSelectElement>('select.language-selector');
+    expect(selector).not.toBeNull();
+    if (!selector) return;
+
+    selector.value = 'nl';
+    selector.dispatchEvent(new Event('change', { bubbles: true }));
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(page.querySelector('h1')?.textContent).toBe(nl.characterSelection);
+    expect(page.querySelector('[role="alert"]')?.textContent).toBe(nl.errPleaseEnterUsername);
   });
 
   it('stays here and says why when the server refuses', async () => {

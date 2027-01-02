@@ -5,6 +5,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { tap } from 'rxjs';
 import { Room } from '../../generated/model/models';
 import { problemText } from '../api/problem.util';
+import { LanguageSelector } from '../language/language-selector';
 import { PlayerService } from '../player/player.service';
 import { RoomStreamService } from '../room-stream/room-stream.service';
 import { PicturesService } from './pictures.service';
@@ -13,7 +14,7 @@ import { RoomSeatService } from './room-seat.service';
 
 /** Where the host and everyone who joins choose their name and picture for a room. */
 @Component({
-  imports: [TranslatePipe],
+  imports: [LanguageSelector, TranslatePipe],
   selector: 'app-character-selection',
   styleUrl: './character-selection.scss',
   templateUrl: './character-selection.html',
