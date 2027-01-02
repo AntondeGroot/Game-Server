@@ -2,16 +2,22 @@ import { inject, Service } from '@angular/core';
 import { catchError, Observable, of } from 'rxjs';
 import { PlayersService } from '../../generated/api/api';
 import { PlayerService } from '../player/player.service';
+import { RoomPasswordService } from '../room-password/room-password.service';
 
 /** The player's seat in a room. */
 @Service()
 export class RoomSeatService {
   private readonly api = inject(PlayersService);
   private readonly player = inject(PlayerService);
+  private readonly passwords = inject(RoomPasswordService);
 
   /** Seats the player with this name and picture; the host, who has a seat already, gets them. */
   take(roomId: string, name: string, picture: number): Observable<unknown> {
-    return this.api.joinRoom(roomId, this.player.id(), { name, profileId: String(picture) });
+    return this.api.joinRoom(roomId, this.player.id(), {
+      name,
+      profileId: String(picture),
+      password: this.passwords.saved(roomId),
+    });
   }
 
   /**

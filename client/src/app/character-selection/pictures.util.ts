@@ -1,4 +1,4 @@
-import { SpriteSheet } from '../../generated/model/models';
+import { Room, SpriteSheet } from '../../generated/model/models';
 
 /** A profile picture: its number, and the CSS background that shows its part of the sheet. */
 export interface Picture {
@@ -23,6 +23,13 @@ export function offeredPictures(sheets: SpriteSheet[]): Picture[] {
     firstOnSheet += total;
   }
   return pictures;
+}
+
+/** The numbers of the pictures this player can't have, because other players do. */
+export function takenPictures(room: Room, playerId: string): Set<number> {
+  if (!room.uniqueProfilePics) return new Set();
+  const others = room.players.filter((player) => player.id !== playerId && player.profileId);
+  return new Set(others.map((player) => Number(player.profileId)));
 }
 
 /** Whether people can choose the picture at this index; the sheet's own settings count from 1. */

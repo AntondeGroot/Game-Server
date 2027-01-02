@@ -1,0 +1,22 @@
+// The row of buttons at the bottom of a dialog. The colours and sizes are GWT's.
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+button {
+  flex: 1;
+  padding: 11px;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid;
+  border-radius: 8px;
+}
+
+.cancel {
+  color: #9485c0;
+  background: transparent;
+  border-color: rgb(139 92 246 / 40%);
+}

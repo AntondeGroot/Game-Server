@@ -514,8 +514,12 @@ paths:
     get:
       summary: Follow one room
       description: |
-        Server-sent events. Each `message` event carries a `RoomStreamEvent` as JSON. A
-        `stream_closed` event with no data means the room was deleted.
+        Server-sent events. Each `room` event carries a `RoomStreamEvent` as JSON, with the room
+        as the caller sees it; the first one is sent straight away. A `stream_closed` event with
+        no data means the room was deleted.
+
+        Until the GWT client is gone, each `room` event is preceded by an unnamed `message`
+        event in GWT's own format. Other clients must ignore it.
       operationId: streamRoom
       tags: [rooms]
       # Code generators skip x-internal operations: a generated method cannot return a stream
@@ -528,7 +532,7 @@ paths:
             text/event-stream:
               schema:
                 type: string
-                description: The `data` line of each `message` event holds this JSON
+                description: The `data` line of each `room` event holds this JSON
                 contentMediaType: application/json
                 contentSchema:
                   $ref: "#/components/schemas/RoomStreamEvent"
