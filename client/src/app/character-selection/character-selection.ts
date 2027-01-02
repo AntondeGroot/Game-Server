@@ -55,8 +55,12 @@ export class CharacterSelection {
     });
   }
 
-  /** Waits for the server, so the lobby no longer shows the player in this room. */
+  /**
+   * Leaves the room, unless the player came back to one they were in already. Waits for the
+   * server, so the lobby no longer shows the player in this room.
+   */
   backToLobby(): void {
+    if (this.route.snapshot.queryParamMap.has('rejoin')) return this.openLobby();
     this.seat.leave(this.roomId()).subscribe(() => this.openLobby());
   }
 

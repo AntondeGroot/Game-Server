@@ -8,6 +8,8 @@
   "statusWaiting": "Warten...",
   "statusFull": "Voll",
   "statusPlaying": "Spielt",
+  "join": "Beitreten",
+  "rejoin": "Erneut beitreten",
   "language": "Sprache",
   "characterSelection": "Charakterauswahl",
   "backToLobby": "Zurück zur Lobby",

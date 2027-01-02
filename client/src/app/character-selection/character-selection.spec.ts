@@ -280,4 +280,14 @@ describe('CharacterSelection', () => {
 
     expect(page.querySelector('h1')?.textContent).toBe('Game Lobby');
   });
+
+  it('keeps your place in the room when you go back after "Rejoin"', async () => {
+    const leaveRoom = vi.fn(() => of(null));
+    const page = await openPage('/join/room-1?rejoin=true', { leaveRoom });
+
+    await click(page, 'button.back-to-lobby');
+
+    expect(TestBed.inject(Location).path()).toBe('');
+    expect(leaveRoom).not.toHaveBeenCalled();
+  });
 });
