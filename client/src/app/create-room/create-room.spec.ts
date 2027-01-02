@@ -20,7 +20,15 @@ interface FakeServer {
 
 /** An open room with this name. */
 function openRoom(name: string): RoomSummary {
-  return { id: name, name, status: 'WAITING', playerCount: 1, maxPlayers: 4, hasPassword: false };
+  return {
+    id: name,
+    name,
+    status: 'WAITING',
+    playerCount: 1,
+    maxPlayers: 4,
+    hasPassword: false,
+    joined: false,
+  };
 }
 
 /** Opens the lobby, which holds the create-room form, while these rooms are open. */

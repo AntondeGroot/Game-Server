@@ -1,6 +1,7 @@
 package ADG.services;
 
 import ADG.Lobby.Room;
+import ADG.generated.model.RoomSummaryDto;
 import org.springframework.http.MediaType;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
@@ -14,49 +15,57 @@ import java.util.concurrent.CopyOnWriteArrayList;
 @Component
 public class LobbySseRegistry {
 
-    private final CopyOnWriteArrayList<SseEmitter> emitters = new CopyOnWriteArrayList<>();
+    /** An open lobby and the player looking at it, or null for a visitor without a player id. */
+    record Subscriber(SseEmitter emitter, String playerId) {}
 
-    SseEmitter subscribe() {
+    private final CopyOnWriteArrayList<Subscriber> subscribers = new CopyOnWriteArrayList<>();
+
+    Subscriber subscribe(String playerId) {
         SseEmitter emitter = new SseEmitter(Long.MAX_VALUE);
-        emitters.add(emitter);
-        emitter.onCompletion(() -> emitters.remove(emitter));
-        emitter.onTimeout(() -> emitters.remove(emitter));
-        emitter.onError(e -> emitters.remove(emitter));
-        return emitter;
+        Subscriber subscriber = new Subscriber(emitter, playerId);
+        subscribers.add(subscriber);
+        emitter.onCompletion(() -> subscribers.remove(subscriber));
+        emitter.onTimeout(() -> subscribers.remove(subscriber));
+        emitter.onError(e -> subscribers.remove(subscriber));
+        return subscriber;
     }
 
     public void emit(List<Room> rooms) {
-        List<SseEmitter> dead = new ArrayList<>();
-        for (SseEmitter emitter : emitters) {
+        List<Subscriber> dead = new ArrayList<>();
+        for (Subscriber subscriber : subscribers) {
             try {
-                send(emitter, rooms);
+                send(subscriber, rooms);
             } catch (Exception e) {
-                dead.add(emitter);
+                dead.add(subscriber);
             }
         }
-        emitters.removeAll(dead);
+        subscribers.removeAll(dead);
     }
 
     /**
      * Sends the lobby twice: the unnamed event holds the full rooms GWT reads, the {@code rooms}
-     * event holds the summaries the API spec describes. The unnamed one goes when GWT does.
+     * event holds the summaries the API spec describes, as this subscriber sees them. The unnamed
+     * one goes when GWT does.
      */
-    void send(SseEmitter emitter, List<Room> rooms) throws IOException {
+    void send(Subscriber subscriber, List<Room> rooms) throws IOException {
+        List<RoomSummaryDto> summaries = rooms.stream()
+                .map(room -> RoomDtos.summary(room, subscriber.playerId()))
+                .toList();
+        SseEmitter emitter = subscriber.emitter();
         emitter.send(SseEmitter.event().data(rooms, MediaType.APPLICATION_JSON));
-        emitter.send(SseEmitter.event().name("rooms")
-                .data(rooms.stream().map(RoomDtos::summary).toList(), MediaType.APPLICATION_JSON));
+        emitter.send(SseEmitter.event().name("rooms").data(summaries, MediaType.APPLICATION_JSON));
     }
 
     @Scheduled(fixedDelay = 30_000)
     public void heartbeat() {
-        List<SseEmitter> dead = new ArrayList<>();
-        for (SseEmitter emitter : emitters) {
+        List<Subscriber> dead = new ArrayList<>();
+        for (Subscriber subscriber : subscribers) {
             try {
-                emitter.send(SseEmitter.event().comment("ping"));
+                subscriber.emitter().send(SseEmitter.event().comment("ping"));
             } catch (Exception e) {
-                dead.add(emitter);
+                dead.add(subscriber);
             }
         }
-        emitters.removeAll(dead);
+        subscribers.removeAll(dead);
     }
 }

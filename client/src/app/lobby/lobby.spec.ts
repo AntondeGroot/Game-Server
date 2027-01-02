@@ -18,6 +18,7 @@ function room(overrides: Partial<RoomSummary> = {}): RoomSummary {
     playerCount: 1,
     maxPlayers: 4,
     hasPassword: false,
+    joined: false,
     ...overrides,
   };
 }

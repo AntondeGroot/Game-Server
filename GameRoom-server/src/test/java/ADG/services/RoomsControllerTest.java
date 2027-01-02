@@ -178,6 +178,19 @@ class RoomsControllerTest {
     }
 
     @Test
+    void roomListTellsWhichRoomIsYours() throws Exception {
+        createRoom("ann", "Kitchen").andExpect(status().isCreated());
+        createRoom("bob", "Attic").andExpect(status().isCreated());
+
+        mockMvc.perform(get("/rooms").cookie(new Cookie("playerid", "ann")))
+                .andExpect(jsonPath("$[?(@.name == 'Kitchen')].joined", contains(true)))
+                .andExpect(jsonPath("$[?(@.name == 'Attic')].joined", contains(false)));
+
+        mockMvc.perform(get("/rooms")) // a visitor without a cookie
+                .andExpect(jsonPath("$[*].joined", contains(false, false)));
+    }
+
+    @Test
     void getRoomLeavesOutUnsetOptionalFields() throws Exception {
         // No gameId: no game is chosen, so there is no base URL or session either.
         createRoom("host-1", "Dragon's Den").andExpect(status().isCreated());

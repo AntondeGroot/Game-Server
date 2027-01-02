@@ -39,7 +39,10 @@ public class RoomsController implements RoomsApi {
 
     @Override
     public ResponseEntity<List<RoomSummaryDto>> getRooms() {
-        return ResponseEntity.ok(rooms.lobbyRooms().stream().map(RoomDtos::summary).toList());
+        String callerId = ClientCookies.playerId(request);
+        return ResponseEntity.ok(rooms.lobbyRooms().stream()
+                .map(room -> RoomDtos.summary(room, callerId))
+                .toList());
     }
 
     @Override

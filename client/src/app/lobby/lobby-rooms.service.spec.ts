@@ -53,6 +53,7 @@ describe('LobbyRoomsService', () => {
         playerCount: 1,
         maxPlayers: 4,
         hasPassword: false,
+        joined: false,
       },
     ];
     let received: RoomSummary[] | undefined;
