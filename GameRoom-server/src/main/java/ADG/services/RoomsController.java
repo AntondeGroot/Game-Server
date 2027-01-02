@@ -93,6 +93,12 @@ public class RoomsController implements RoomsApi {
     }
 
     @Override
+    public ResponseEntity<Void> checkRoomPassword(String roomId, RoomPasswordDto body) {
+        rooms.checkCanEnter(roomId, body.getPassword(), request.isUserInRole("ADMIN"));
+        return ResponseEntity.noContent().build();
+    }
+
+    @Override
     public ResponseEntity<RoomNameDto> getRandomRoomName() {
         return ResponseEntity.ok(new RoomNameDto(roomNames.randomName()));
     }
