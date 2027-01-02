@@ -7,7 +7,12 @@ import { RouterTestingHarness } from '@angular/router/testing';
 import { provideTranslateService, TranslateService } from '@ngx-translate/core';
 import { NEVER, Observable, of, Subject, throwError } from 'rxjs';
 import { GamesService, PlayersService, RoomsService } from '../../generated/api/api';
-import { JoinRoomRequest, RoomPassword, RoomSummary } from '../../generated/model/models';
+import {
+  JoinRoomRequest,
+  ProblemCode,
+  RoomPassword,
+  RoomSummary,
+} from '../../generated/model/models';
 import en from '../../../public/i18n/en.json';
 import { routes } from '../app.routes';
 import { LobbyRoomsService } from '../lobby/lobby-rooms.service';
@@ -111,8 +116,8 @@ function problem(page: HTMLElement): string | undefined {
 }
 
 /** The server turning a request down. */
-function refuse(status: number, detail: string): Observable<never> {
-  return throwError(() => new HttpErrorResponse({ status, error: { detail } }));
+function refuse(code: ProblemCode): Observable<never> {
+  return throwError(() => new HttpErrorResponse({ status: 409, error: { code } }));
 }
 
 const address = () => TestBed.inject(Location).path();
@@ -125,7 +130,7 @@ describe('PasswordDialog', () => {
 
   it('asks for the password of a locked room, and says so when it is wrong', async () => {
     const page = await openLobby({
-      checkRoomPassword: () => refuse(403, 'The password is wrong.'),
+      checkRoomPassword: () => refuse('WRONG_PASSWORD'),
     });
 
     await enterPassword(page, 'guess');
@@ -174,7 +179,7 @@ describe('PasswordDialog', () => {
 
   it('does not remember a wrong password', async () => {
     const page = await openLobby({
-      checkRoomPassword: () => refuse(403, 'The password is wrong.'),
+      checkRoomPassword: () => refuse('WRONG_PASSWORD'),
     });
 
     await enterPassword(page, 'guess');
@@ -193,7 +198,7 @@ describe('PasswordDialog', () => {
   });
 
   it.each([
-    ['the room just filled up', () => refuse(409, 'This room is full.'), 'This room is full.'],
+    ['the room just filled up', () => refuse('ROOM_FULL'), 'This room is full.'],
     [
       'the server does not answer',
       () => throwError(() => new HttpErrorResponse({ status: 0 })),

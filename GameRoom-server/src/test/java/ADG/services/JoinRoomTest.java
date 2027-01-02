@@ -1,5 +1,6 @@
 package ADG.services;
 
+import ADG.Lobby.GameStatus;
 import com.jayway.jsonpath.JsonPath;
 import jakarta.servlet.http.Cookie;
 import java.util.Base64;
@@ -106,7 +107,8 @@ class JoinRoomTest {
                                 {"password": "close sesame"}"""))
                 .andExpect(status().isForbidden())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.detail", is("The password is wrong.")));
+                .andExpect(jsonPath("$.detail", is("The password is wrong.")))
+                .andExpect(jsonPath("$.code", is("WRONG_PASSWORD")));
 
         mockMvc.perform(get("/rooms/" + roomId).cookie(HOST)) // checking is not joining
                 .andExpect(jsonPath("$.players[*].id", contains("host-1")));
@@ -129,7 +131,21 @@ class JoinRoomTest {
                                 {"password": "open sesame"}"""))
                 .andExpect(status().isConflict())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.detail", is("This room is full.")));
+                .andExpect(jsonPath("$.detail", is("This room is full.")))
+                .andExpect(jsonPath("$.code", is("ROOM_FULL")));
+    }
+
+    @Test
+    void checkingThePasswordOfAPlayingRoomIsAConflict() throws Exception {
+        roomStore.rooms.getFirst().setStatus(GameStatus.PLAYING);
+
+        mockMvc.perform(post("/rooms/" + roomId + "/password/check")
+                        .cookie(GUEST)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"password": "open sesame"}"""))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.code", is("GAME_STARTED")));
     }
 
     @Test
@@ -208,7 +224,8 @@ class JoinRoomTest {
                                 {"name": "Bob", "profileId": "3", "password": "open sesame"}"""))
                 .andExpect(status().isConflict())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.detail", containsString("picture")));
+                .andExpect(jsonPath("$.detail", containsString("picture")))
+                .andExpect(jsonPath("$.code", is("PICTURE_TAKEN")));
 
         mockMvc.perform(get("/rooms/" + roomId).cookie(HOST))
                 .andExpect(jsonPath("$.players[*].id", contains("host-1")));
@@ -272,6 +289,7 @@ class JoinRoomTest {
                                 {"name": "Bob", "profileId": "5"}"""))
                 .andExpect(status().isNotFound())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.detail", containsString("no-such-room")));
+                .andExpect(jsonPath("$.detail", containsString("no-such-room")))
+                .andExpect(jsonPath("$.code", is("ROOM_NOT_FOUND")));
     }
 }

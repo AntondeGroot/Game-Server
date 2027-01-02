@@ -2,7 +2,7 @@ import { Component, inject, input, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { RoomSummary } from '../../generated/model/models';
-import { problemDetail } from '../api/problem.util';
+import { problemText } from '../api/problem.util';
 import { roomToLeave } from '../leave-room/current-room.util';
 import { LeaveRoomDialog } from '../leave-room/leave-room-dialog';
 import { NewRoomService } from './new-room.service';
@@ -51,7 +51,7 @@ export class CreateRoom {
     this.waitingForLeave.set(undefined);
     this.newRoom.create(name).subscribe({
       next: (room) => void this.router.navigate(['/join', room.id]),
-      error: (error: unknown) => this.problem.set(problemDetail(error) ?? 'errTryAgain'),
+      error: (error: unknown) => this.problem.set(problemText(error)),
     });
   }
 

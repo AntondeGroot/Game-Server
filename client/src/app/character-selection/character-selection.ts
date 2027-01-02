@@ -1,10 +1,10 @@
 import { Component, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
-import { TranslatePipe, TranslateService } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { tap } from 'rxjs';
 import { Room } from '../../generated/model/models';
-import { problemDetail } from '../api/problem.util';
+import { problemText } from '../api/problem.util';
 import { PlayerService } from '../player/player.service';
 import { RoomStreamService } from '../room-stream/room-stream.service';
 import { PicturesService } from './pictures.service';
@@ -23,7 +23,6 @@ export class CharacterSelection {
   private readonly router = inject(Router);
   private readonly seat = inject(RoomSeatService);
   private readonly player = inject(PlayerService);
-  private readonly translate = inject(TranslateService);
   readonly pictures = toSignal(inject(PicturesService).pictures(), { initialValue: [] });
   readonly name = signal(this.player.savedName());
   /** Nothing chosen means a random picture. */
@@ -32,7 +31,10 @@ export class CharacterSelection {
   /** The numbers of the pictures that other players have. */
   readonly taken = signal<ReadonlySet<number>>(new Set());
 
-  /** What the player has to know before they go on, such as why confirming failed. */
+  /**
+   * What the player has to know before they go on, such as why confirming failed: a translation
+   * key, or the server's own text.
+   */
   readonly problem = signal<string | undefined>(undefined);
 
   constructor() {
@@ -62,14 +64,14 @@ export class CharacterSelection {
   /** Saves the name and picture. Until there is a room page (step 3), this opens the lobby. */
   confirm(): void {
     const name = this.name().trim();
-    if (!name) return this.showProblem('errPleaseEnterUsername');
+    if (!name) return this.problem.set('errPleaseEnterUsername');
     const picture = this.chosenPicture() ?? this.randomPicture();
-    if (!picture) return this.showProblem('errTryAgain');
+    if (!picture) return this.problem.set('errTryAgain');
     this.problem.set(undefined);
     this.player.saveName(name);
     this.seat.take(this.roomId(), name, picture.number).subscribe({
       next: () => this.openLobby(),
-      error: (error: unknown) => this.showRefusal(error),
+      error: (error: unknown) => this.problem.set(problemText(error)),
     });
   }
 
@@ -89,18 +91,7 @@ export class CharacterSelection {
     const chosen = this.chosenPicture();
     if (!chosen || !taken.has(chosen.number)) return;
     this.chosenPicture.set(undefined);
-    this.showProblem('errProfileTaken');
-  }
-
-  private showProblem(key: string): void {
-    this.problem.set(this.translate.instant(key));
-  }
-
-  /** The server explains itself in English only, until it sends codes to translate. */
-  private showRefusal(error: unknown): void {
-    const reason = problemDetail(error);
-    if (reason) this.problem.set(reason);
-    else this.showProblem('errTryAgain');
+    this.problem.set('errProfileTaken');
   }
 
   private randomPicture(): Picture | undefined {

@@ -27,5 +27,8 @@
   "errRoomNameTooShort": "Romnavnet må ha minst 3 tegn.",
   "errRoomNameExists": "Et rom med dette navnet finnes allerede.",
   "errNoRandomRoomNames": "Ingen tilfeldige romnavn tilgjengelig — vennligst skriv inn et selv.",
+  "errRoomNotFound": "Dette rommet finnes ikke lenger.",
+  "errRoomFull": "Dette rommet er fullt.",
+  "errGameStarted": "Spillet i dette rommet har allerede startet.",
   "errTryAgain": "Noe gikk galt. Prøv igjen."
 }

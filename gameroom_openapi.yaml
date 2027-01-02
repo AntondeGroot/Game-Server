@@ -1007,6 +1007,20 @@ components:
           type: boolean
           description: The sheet is for computer players and is not offered to people
 
+    ProblemCode:
+      type: string
+      description: |
+        Which rule was broken, so a client can explain it in the player's language. Left out
+        for problems that a working client doesn't cause.
+      enum:
+        - ROOM_NOT_FOUND
+        - ROOM_FULL
+        - GAME_STARTED
+        - WRONG_PASSWORD
+        - PICTURE_TAKEN
+        - ROOM_NAME_TAKEN
+        - ROOM_NAME_TOO_SHORT
+
     Problem:
       type: object
       description: An error, as RFC 9457 problem details (Spring's ProblemDetail)
@@ -1019,6 +1033,8 @@ components:
           type: integer
         detail:
           type: string
-          description: A message that can be shown to the player
+          description: A message that can be shown to the player, in English
+        code:
+          $ref: "#/components/schemas/ProblemCode"
         instance:
           type: string

@@ -27,5 +27,8 @@
   "errRoomNameTooShort": "Room name must be at least 3 characters.",
   "errRoomNameExists": "A room with this name already exists.",
   "errNoRandomRoomNames": "No random room names available — please enter one yourself.",
+  "errRoomNotFound": "This room no longer exists.",
+  "errRoomFull": "This room is full.",
+  "errGameStarted": "The game in this room has already started.",
   "errTryAgain": "Something went wrong. Please try again."
 }

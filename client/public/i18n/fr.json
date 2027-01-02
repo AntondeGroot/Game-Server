@@ -27,5 +27,8 @@
   "errRoomNameTooShort": "Le nom de la salle doit comporter au moins 3 caractères.",
   "errRoomNameExists": "Une salle avec ce nom existe déjà.",
   "errNoRandomRoomNames": "Aucun nom de salle aléatoire disponible — veuillez en saisir un vous-même.",
+  "errRoomNotFound": "Cette salle n’existe plus.",
+  "errRoomFull": "Cette salle est pleine.",
+  "errGameStarted": "La partie dans cette salle a déjà commencé.",
   "errTryAgain": "Une erreur s'est produite. Veuillez réessayer."
 }

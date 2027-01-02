@@ -1,4 +1,3 @@
-import { HttpErrorResponse } from '@angular/common/http';
 import {
   Component,
   computed,
@@ -13,7 +12,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 import { RoomSummary } from '../../generated/model/models';
-import { problemDetail } from '../api/problem.util';
+import { problemText } from '../api/problem.util';
 import { Modal } from '../modal/modal';
 import { RoomPasswordService } from './room-password.service';
 
@@ -48,7 +47,7 @@ export class PasswordDialog {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => this.accepted.emit(),
-        error: (error: unknown) => this.askAgain(refusal(error)),
+        error: (error: unknown) => this.askAgain(problemText(error)),
       });
   }
 
@@ -58,9 +57,4 @@ export class PasswordDialog {
     field.focus();
     field.select();
   }
-}
-
-function refusal(error: unknown): string {
-  const wrong = error instanceof HttpErrorResponse && error.status === 403;
-  return wrong ? 'wrongPassword' : (problemDetail(error) ?? 'errTryAgain');
 }

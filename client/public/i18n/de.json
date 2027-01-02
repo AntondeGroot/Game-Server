@@ -27,5 +27,8 @@
   "errRoomNameTooShort": "Raumname muss mindestens 3 Zeichen lang sein.",
   "errRoomNameExists": "Ein Raum mit diesem Namen existiert bereits.",
   "errNoRandomRoomNames": "Keine zufälligen Raumnamen verfügbar — bitte geben Sie selbst einen ein.",
+  "errRoomNotFound": "Diesen Raum gibt es nicht mehr.",
+  "errRoomFull": "Dieser Raum ist voll.",
+  "errGameStarted": "Das Spiel in diesem Raum hat schon begonnen.",
   "errTryAgain": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
 }
