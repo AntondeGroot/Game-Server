@@ -116,7 +116,8 @@ class StartGameTest {
     mockMvc.perform(post("/rooms/no-such-room/session").cookie(HOST))
         .andExpect(status().isNotFound())
         .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-        .andExpect(jsonPath("$.detail", containsString("no-such-room")));
+        .andExpect(jsonPath("$.detail", containsString("no-such-room")))
+        .andExpect(jsonPath("$.code", is("ROOM_NOT_FOUND")));
     verifyNoInteractions(gameServer);
   }
 

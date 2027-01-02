@@ -1,0 +1,57 @@
+<div class="room-table">
+  <div class="room-header" aria-hidden="true">
+    <div>{{ 'colRoomName' | translate }}</div>
+    <div>{{ 'colGame' | translate }}</div>
+    <div>{{ 'colPlayers' | translate }}</div>
+    <div>{{ 'colStatus' | translate }}</div>
+  </div>
+  @if (rooms(); as roomList) {
+    <ul class="room-list">
+      @for (room of roomList; track room.id) {
+        <li class="room" [class.full]="room.status === 'FULL'">
+          <div class="room-cell-name">{{ room.name }}</div>
+          <div class="room-cell-game">{{ gameName(room.gameId) }}</div>
+          <div class="room-cell-players">{{ room.playerCount }} / {{ room.maxPlayers }}</div>
+          <div class="room-cell-status" [class]="'status-' + room.status.toLowerCase()">
+            {{ room.hasPassword ? '🔑 ' : '' }}{{ statusKeys[room.status] | translate }}
+          </div>
+          <div class="room-cell-action">
+            @if (actionKey(room); as key) {
+              <button type="button" class="primary-button" (click)="entered.emit(room)">
+                {{ key | translate }}
+              </button>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="no-rooms">
+          <svg viewBox="0 0 64 64" fill="none" aria-hidden="true">
+            <rect
+              x="6"
+              y="14"
+              width="52"
+              height="36"
+              rx="5"
+              stroke="#8b5cf6"
+              stroke-width="2"
+              stroke-dasharray="5 4"
+              opacity=".75"
+            />
+            <path d="M6 25h52" stroke="#fb923c" stroke-width="2" opacity=".8" />
+            <circle cx="24" cy="38" r="4" fill="#fb923c" opacity=".55" />
+            <circle cx="40" cy="38" r="4" stroke="#8b5cf6" stroke-width="2" opacity=".8" />
+          </svg>
+          <strong>{{ 'noRoomsTitle' | translate }}</strong>
+          <span>{{ 'noRoomsMessage' | translate }}</span>
+        </li>
+      }
+    </ul>
+  } @else {
+    <div class="loading">
+      <span class="visually-hidden">{{ 'loadingRooms' | translate }}</span>
+      @for (row of [1, 2, 3]; track row) {
+        <div class="skeleton" aria-hidden="true"><i></i><i></i><i></i></div>
+      }
+    </div>
+  }
+</div>

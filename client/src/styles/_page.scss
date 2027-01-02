@@ -1,0 +1,132 @@
+body {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 8px;
+  margin: 0;
+  font-family: Nunito, 'Segoe UI', system-ui, sans-serif;
+  font-size: var(--font-size-base);
+  color: var(--color-text);
+  background: #0a0614;
+}
+
+h1 {
+  margin: 16px 0;
+  font-family: var(--font-heading);
+  font-size: 2em;
+  font-weight: 700;
+  color: var(--color-accent);
+  text-align: center;
+  text-transform: uppercase;
+  text-shadow:
+    0 0 24px rgb(251 146 60 / 50%),
+    0 2px 4px rgb(0 0 0 / 80%);
+  letter-spacing: 0.12em;
+}
+
+h2 {
+  margin: 0 0 16px;
+  font-family: var(--font-heading);
+  font-size: 1.1em;
+  font-weight: 700;
+  color: var(--color-accent);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+// For screen readers only.
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+// The panel that holds a page, over a backdrop of drifting glows and a scrolling grid. It is its
+// own stacking context, so the backdrop (z-index -1) shows over its gradient but under its content.
+.page {
+  position: relative;
+  z-index: 0;
+  box-sizing: border-box;
+  min-height: 97vh;
+  padding: 8px;
+  background: linear-gradient(160deg, #1c1040 0%, #0f0820 100%);
+  border: 1px solid rgb(139 92 246 / 25%);
+  border-radius: var(--radius-xl);
+
+  &::before,
+  &::after {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    content: '';
+  }
+
+  &::before {
+    background:
+      radial-gradient(50% 40% at 20% 10%, rgb(139 92 246 / 22%), transparent 70%),
+      radial-gradient(45% 38% at 85% 25%, rgb(251 146 60 / 16%), transparent 70%),
+      radial-gradient(60% 50% at 50% 100%, rgb(139 92 246 / 20%), transparent 70%);
+    animation: glow-drift 18s ease-in-out infinite alternate;
+  }
+
+  &::after {
+    top: 42%;
+    background-image:
+      repeating-linear-gradient(to right, rgb(139 92 246 / 35%) 0 1px, transparent 1px 64px),
+      repeating-linear-gradient(to bottom, rgb(251 146 60 / 30%) 0 1px, transparent 1px 64px);
+    background-size: 64px 64px;
+    mask-image: linear-gradient(to bottom, transparent, #000 28%);
+    transform: perspective(340px) rotateX(70deg);
+    transform-origin: 50% 0;
+    animation: grid-scroll 6s linear infinite;
+  }
+}
+
+@keyframes glow-drift {
+  from {
+    transform: translate3d(-2%, -1%, 0) scale(1.05);
+  }
+
+  to {
+    transform: translate3d(3%, 2%, 0) scale(1.12);
+  }
+}
+
+@keyframes grid-scroll {
+  to {
+    background-position:
+      0 64px,
+      0 64px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page::before,
+  .page::after {
+    animation: none;
+  }
+}
+
+@media (width <= 600px) {
+  body {
+    padding: 4px;
+  }
+
+  h1 {
+    margin: 0 0 10px;
+    font-size: clamp(1.4rem, 9vw, 2.5rem);
+    letter-spacing: 0.05em;
+  }
+
+  h2 {
+    margin-bottom: 12px;
+    font-size: 1.4em;
+  }
+
+  .page {
+    border-radius: var(--radius-lg);
+  }
+}

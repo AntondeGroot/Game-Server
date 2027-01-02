@@ -1,0 +1,11 @@
+<app-modal (dismissed)="cancelled.emit()">
+  <p>{{ 'confirmLeaveRoom' | translate: { room: room().name } }}</p>
+  <div class="actions">
+    <button type="button" class="cancel" (click)="cancelled.emit()">
+      {{ 'cancel' | translate }}
+    </button>
+    <button type="button" class="leave" (click)="confirmed.emit()">
+      {{ 'confirm' | translate }}
+    </button>
+  </div>
+</app-modal>

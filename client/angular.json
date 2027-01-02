@@ -47,7 +47,8 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputHashing": "all"
+              "outputHashing": "all",
+              "optimization": { "scripts": true, "styles": true, "fonts": false }
             },
             "development": {
               "optimization": false,
@@ -73,7 +74,14 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "coverageExclude": ["src/generated/**", "src/main.ts", "**/*.spec.ts"],
+            "setupFiles": ["src/test-setup.ts"],
+            "coverageExclude": [
+              "src/generated/**",
+              "src/main.ts",
+              "src/test-setup.ts",
+              "src/testing/**",
+              "**/*.spec.ts"
+            ],
             "coverageThresholds": {
               "statements": 90,
               "branches": 90,

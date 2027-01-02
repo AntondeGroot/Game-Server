@@ -11,6 +11,7 @@ import nl from '../../../public/i18n/nl.json';
 import { routes } from '../app.routes';
 import { Lobby } from './lobby';
 import { LobbyRoomsService } from './lobby-rooms.service';
+import { RoomStreamService } from '../room-stream/room-stream.service';
 
 /** A room with valid defaults; a test only spells out what it's about. */
 function room(overrides: Partial<RoomSummary> = {}): RoomSummary {
@@ -71,6 +72,7 @@ async function renderLobbyWith(
     providers: [
       { provide: LobbyRoomsService, useValue: fakeRooms },
       { provide: GamesService, useValue: { getGames: () => games } },
+      { provide: RoomStreamService, useValue: { follow: () => NEVER } },
       provideRouter(routes),
       provideTranslateService(),
     ],
@@ -103,6 +105,13 @@ describe('Lobby', () => {
   it('says so when there are no rooms', async () => {
     const page = await renderLobby([]);
 
+    expect(page.textContent).toContain('No rooms yet');
+  });
+
+  it('hides the server’s demo room from players, as GWT does', async () => {
+    const page = await renderLobby([room({ name: 'Test Room' })]);
+
+    expect(page.textContent).not.toContain('Test Room');
     expect(page.textContent).toContain('No rooms yet');
   });
 

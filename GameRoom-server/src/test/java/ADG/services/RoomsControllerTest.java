@@ -102,7 +102,8 @@ class RoomsControllerTest {
                 .andExpect(status().isConflict())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status", is(409)))
-                .andExpect(jsonPath("$.detail", not(emptyOrNullString())));
+                .andExpect(jsonPath("$.detail", not(emptyOrNullString())))
+                .andExpect(jsonPath("$.code", is("ROOM_NAME_TAKEN")));
 
         mockMvc.perform(get("/rooms"))
                 .andExpect(jsonPath("$", hasSize(1)));
@@ -114,7 +115,8 @@ class RoomsControllerTest {
         createRoom("host-1", " ab  ")
                 .andExpect(status().isBadRequest())
                 .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
-                .andExpect(jsonPath("$.detail", containsString("at least 3 characters")));
+                .andExpect(jsonPath("$.detail", containsString("at least 3 characters")))
+                .andExpect(jsonPath("$.code", is("ROOM_NAME_TOO_SHORT")));
 
         mockMvc.perform(get("/rooms"))
                 .andExpect(jsonPath("$", empty()));

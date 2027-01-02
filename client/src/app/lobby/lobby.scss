@@ -1,0 +1,25 @@
+// As wide as the rooms need, as in GWT.
+.column {
+  width: fit-content;
+  min-width: min(520px, 100%);
+  max-width: 100%;
+  margin: 0 auto;
+}
+
+app-language-selector {
+  display: block;
+  padding: 4px 12px 8px;
+  text-align: right;
+}
+
+@media (width <= 600px) {
+  .column {
+    box-sizing: border-box;
+    width: auto;
+    padding: 0 8px;
+  }
+
+  app-language-selector {
+    padding: 4px 0 16px;
+  }
+}
